@@ -88,6 +88,13 @@ on hover: the builds deal out, the map draws its own edges, the
 channels carry outward. Same rule as `ART` — hand-authored SVG, tone
 coloured, no screenshots.
 
+The `/elsewhere` channel cards use the same recipe (`CHANNEL_ART`): index,
+preview, and a mono line naming the **medium and the language**, which is
+the question a reader has when looking across several channels. The
+double-width GitHub card lays out sideways above 1000px — a span-2 card
+with a vertical layout is the emptiest thing on the page. `href: null`
+still renders as a non-link with the same preview and stat line.
+
 ## The open stack is the one dark panel
 
 `#open-stack` closes every page. It is deliberately the only inverted
@@ -171,13 +178,10 @@ link to its real filename on `localhost` and `file:`. Production is untouched.
 
 - `eduAiBuildersUrl` in `content.js` is `null`; the footer door falls back to
   `github.com/edu-ai-builders`
-- 小红书 and 中文播客 have `href: null` and render as dashed cards
 - Learner Simulation is described in the Atlas but is not in `smallThings`
 - The Atlas writes the product as **TACO**; this site writes **Tako**
 - Both the site and the Atlas say "a tech company", not Apple — the Atlas made
   that choice first and this follows it
-- The `/elsewhere` channel collage is still the flat-card treatment the doors
-  used to have; it is the next candidate if that section reads thin
 
 ## Do not
 

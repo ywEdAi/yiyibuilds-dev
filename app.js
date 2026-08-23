@@ -184,6 +184,57 @@
       '<circle class="pt p3" cx="128" cy="60" r="4.5"/><circle class="pt p4" cx="176" cy="18" r="3.5"/></g></svg>'
   };
 
+  /* Channel previews. Same idea, one per medium: what the thing
+     actually looks like when you get there. */
+  var CHANNEL_ART = {
+    /* GitHub — a history with branches, which is what a repo is */
+    repo: '<svg viewBox="0 0 200 80" class="da da-repo" aria-hidden="true">' +
+      '<g fill="none" stroke="var(--tone-ink)" stroke-width="2.2" stroke-linecap="round" opacity=".55">' +
+      '<path d="M28 40h144"/><path d="M60 40c0-15 9-22 26-22"/><path d="M110 40c0 15 9 22 26 22"/></g>' +
+      '<g fill="var(--tone-ink)">' +
+      '<circle class="cm c1" cx="28" cy="40" r="5.5"/><circle class="cm c2" cx="86" cy="18" r="5"/>' +
+      '<circle class="cm c3" cx="110" cy="40" r="5.5"/><circle class="cm c4" cx="136" cy="62" r="5"/>' +
+      '<circle class="cm c5" cx="172" cy="40" r="6.5"/></g></svg>',
+
+    /* 小红书 — a short stack of picture-and-caption notes */
+    notes: '<svg viewBox="0 0 200 80" class="da da-notes" aria-hidden="true">' +
+      '<g fill="#fffefb" stroke="var(--tone-ink)" stroke-width="2">' +
+      '<rect class="nt n3" x="98" y="12" width="52" height="60" rx="7"/>' +
+      '<rect class="nt n2" x="72" y="8" width="52" height="60" rx="7"/>' +
+      '<rect class="nt n1" x="46" y="14" width="52" height="60" rx="7"/></g>' +
+      '<rect x="54" y="22" width="36" height="22" rx="4" fill="var(--tone-ink)" opacity=".3"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".45">' +
+      '<path d="M54 54h36M54 63h21"/></g></svg>',
+
+    /* Substack — a column of prose with a drop cap */
+    letter: '<svg viewBox="0 0 200 80" class="da da-letter" aria-hidden="true">' +
+      '<rect x="34" y="10" width="132" height="60" rx="7" fill="#fffefb" stroke="var(--tone-ink)" stroke-width="2"/>' +
+      '<rect class="cap" x="44" y="20" width="21" height="21" rx="4" fill="var(--tone-ink)"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".42">' +
+      '<path class="ln l1" d="M73 25h83"/><path class="ln l2" d="M73 36h70"/>' +
+      '<path class="ln l3" d="M44 51h112"/><path class="ln l4" d="M44 61h62"/></g></svg>',
+
+    /* Podcast — a conversation with a waveform to enter through */
+    wave: '<svg viewBox="0 0 200 80" class="da da-wave" aria-hidden="true">' +
+      '<g fill="var(--tone-ink)"><rect class="bx" x="40" y="33" width="6" height="14" rx="3"/><rect class="bx" x="52" y="27" width="6" height="26" rx="3"/><rect class="bx" x="64" y="20" width="6" height="40" rx="3"/><rect class="bx" x="76" y="30" width="6" height="20" rx="3"/><rect class="bx" x="88" y="14" width="6" height="52" rx="3"/><rect class="bx" x="100" y="24" width="6" height="32" rx="3"/><rect class="bx" x="112" y="10" width="6" height="60" rx="3"/><rect class="bx" x="124" y="28" width="6" height="24" rx="3"/><rect class="bx" x="136" y="18" width="6" height="44" rx="3"/><rect class="bx" x="148" y="31" width="6" height="18" rx="3"/><rect class="bx" x="160" y="26" width="6" height="28" rx="3"/></g></svg>',
+
+    /* LinkedIn — a record, read top to bottom */
+    profile: '<svg viewBox="0 0 200 80" class="da da-profile" aria-hidden="true">' +
+      '<rect x="34" y="10" width="132" height="60" rx="7" fill="#fffefb" stroke="var(--tone-ink)" stroke-width="2"/>' +
+      '<circle class="av" cx="61" cy="31" r="11.5" fill="var(--tone-ink)"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".45">' +
+      '<path class="ln l1" d="M82 26h58"/><path class="ln l2" d="M82 37h36"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".26">' +
+      '<path class="ln l3" d="M46 53h108"/><path class="ln l4" d="M46 62h70"/></g></svg>',
+
+    /* X — a short, public line in motion */
+    x: '<svg viewBox="0 0 200 80" class="da da-x" aria-hidden="true">' +
+      '<g fill="none" stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round">' +
+      '<path d="M48 18l104 44M152 18L48 62"/></g>' +
+      '<g fill="var(--tone)"><circle cx="48" cy="18" r="5"/><circle cx="152" cy="62" r="5"/>' +
+      '<circle cx="152" cy="18" r="5"/><circle cx="48" cy="62" r="5"/></g></svg>'
+  };
+
   /* Counts under each door are computed, never typed, so they cannot
      drift away from the data on the page they lead to. */
   var COUNTS = {
@@ -520,11 +571,17 @@
     host.innerHTML = D.elsewhere.map(function (c) {
       /* the size hint has to sit on the grid item (the li), not the card */
       var size = c.size ? ' data-size="' + c.size + '"' : "";
-      var body = "<small>" + t(c.channel) + "</small>" +
-        (c.signal ? '<span class="signal">' + c.signal + "</span>" : "") +
+      var body =
+        '<span class="ch-top"><i class="ch-idx">' + c.index + "</i>" +
+        "<small>" + t(c.channel) + "</small></span>" +
+        '<span class="ch-art" aria-hidden="true">' + (CHANNEL_ART[c.art] || "") + "</span>" +
         "<strong>" + t(c.label) + "</strong>" +
-        "<em>" + (c.href ? t(c.meta) + " ↗" : ui("soon")) + "</em>";
-      return "<li" + size + ">" + (c.href
+        '<span class="ch-stat">' +
+          (c.signal ? '<b class="signal">' + c.signal + "</b> " : "") + t(c.stat) + "</span>" +
+        '<em class="ch-cta">' + (c.href
+          ? t(c.meta) + ' <i aria-hidden="true">\u2197</i>'
+          : ui("soon")) + "</em>";
+      return "<li" + size + ' data-tone="' + c.tone + '">' + (c.href
         ? '<a class="channel" href="' + c.href + '" target="_blank" rel="noopener">' + body + "</a>"
         : '<div class="channel is-soon">' + body + "</div>") + "</li>";
     }).join("");

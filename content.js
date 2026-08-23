@@ -619,40 +619,66 @@ window.YI = {
     }
   ],
 
-  /* ---------- elsewhere: href:null renders as a non-link ---------- */
+  /* ---------- elsewhere ---------------------------------------------
+     Same treatment as the doors: an index, a preview of the thing
+     itself, and a line saying what medium and language it is in —
+     which is the question a reader actually has when looking across
+     several channels. href:null still renders as a non-link.
+  ------------------------------------------------------------------ */
   elsewhere: [
     {
-      id: "github", size: "wide",
+      id: "github", size: "wide", index: "01", tone: "moss", art: "repo",
       channel: { en: "GITHUB / OPEN SOURCE", zh: "GITHUB / 开源" },
       label: { en: "edu-ai-builders", zh: "edu-ai-builders" },
+      stat: { en: "CODE \u00b7 ENGLISH", zh: "\u4ee3\u7801 \u00b7 \u82f1\u6587" },
       meta: { en: "Explore the code", zh: "看代码" },
       href: "https://github.com/edu-ai-builders"
     },
     {
-      id: "xhs", size: "tall", signal: "~10K",
-      channel: { en: "小红书 / VISUAL NOTES", zh: "小红书 / 图文笔记" },
+      id: "xhs", size: "tall", signal: "~10K", index: "02", tone: "coral", art: "notes",
+      channel: { en: "XIAOHONGSHU / 小红书", zh: "小红书" },
       label: { en: "AI × learning,<br>in Chinese.", zh: "用中文聊<br>AI 和学习" },
+      stat: { en: "FOLLOWERS \u00b7 CHINESE", zh: "\u5173\u6ce8 \u00b7 \u4e2d\u6587" },
       meta: { en: "Read", zh: "去看看" },
-      href: null
+      href: "https://www.xiaohongshu.com/user/profile/5e4b2dec0000000001006a5"
     },
     {
-      id: "substack",
+      id: "substack", index: "03", tone: "butter", art: "letter",
       channel: { en: "SUBSTACK / WRITING", zh: "SUBSTACK / 写作" },
       label: { en: "Mindful EdAI", zh: "Mindful EdAI" },
+      stat: { en: "ESSAYS \u00b7 ENGLISH", zh: "\u957f\u6587 \u00b7 \u82f1\u6587" },
       meta: { en: "Read", zh: "去读" },
       href: "https://mindfuledai.substack.com/"
     },
     {
-      id: "podcast",
-      channel: { en: "中文播客 / AUDIO", zh: "中文播客 / 音频" },
+      id: "podcast", index: "04", tone: "lilac", art: "wave",
+      channel: { en: "XIAOYUZHOU / PODCAST", zh: "小宇宙 / 播客" },
       label: { en: "Conversations about<br>AI and learning", zh: "关于 AI 和学习<br>的对话" },
+      stat: { en: "PODCAST \u00b7 CHINESE", zh: "播客 \u00b7 中文" },
       meta: { en: "Listen", zh: "去听" },
-      href: null
+      href: "https://www.xiaoyuzhoufm.com/podcast/65ea9ade2d96b6aa8081ecca"
     },
     {
-      id: "linkedin",
+      id: "github-personal", index: "05", tone: "moss", art: "repo",
+      channel: { en: "GITHUB / PERSONAL", zh: "GITHUB / 个人" },
+      label: { en: "ywEdAi", zh: "ywEdAi" },
+      stat: { en: "PERSONAL PROJECTS \u00b7 OPEN", zh: "个人项目 \u00b7 开源" },
+      meta: { en: "View profile", zh: "看主页" },
+      href: "https://github.com/ywEdAi"
+    },
+    {
+      id: "x", index: "06", tone: "butter", art: "x",
+      channel: { en: "X / BUILT IN PUBLIC", zh: "X / 公开构建" },
+      label: { en: "@yiyibuilds", zh: "@yiyibuilds" },
+      stat: { en: "UPDATES \u00b7 ENGLISH", zh: "动态 \u00b7 英文" },
+      meta: { en: "Follow", zh: "关注" },
+      href: "https://x.com/yiyibuilds"
+    },
+    {
+      id: "linkedin", index: "07", tone: "blue", art: "profile",
       channel: { en: "LINKEDIN / BACKGROUND", zh: "LINKEDIN / 履历" },
       label: { en: "Work and conversation", zh: "履历和联系方式" },
+      stat: { en: "BACKGROUND \u00b7 ENGLISH", zh: "\u5c65\u5386 \u00b7 \u82f1\u6587" },
       meta: { en: "Connect", zh: "加个联系" },
       href: "https://linkedin.com/in/thisisyiwang"
     }

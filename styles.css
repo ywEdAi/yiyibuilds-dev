@@ -325,18 +325,64 @@ a.system:hover .sys-arrow{color:var(--blue-ink);transform:translate(3px,-3px)}
 /* ---------------- 06 elsewhere ---------------- */
 .channel-collage{list-style:none;margin:0;padding:0;display:grid;gap:14px;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
-.channel{position:relative;height:100%;min-height:168px;display:flex;flex-direction:column;gap:8px;
-  padding:20px;border:1px solid var(--hair);border-radius:14px;background:#fffefb;
-  transition:transform .2s,box-shadow .2s,border-color .2s}
-a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:var(--hair-2)}
-.channel small{font:500 9px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--graphite)}
-.channel strong{margin-top:auto;font-family:var(--display);font-weight:600;font-size:23px;line-height:1.06;letter-spacing:-.03em}
-.channel em{font:500 9.5px/1 var(--mono);letter-spacing:.13em;font-style:normal;color:var(--ink)}
-.channel .signal{font-family:var(--display);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.04em;color:var(--coral-ink)}
+/* Same treatment as the doors — a channel card used to be a label
+   floating above a lot of paper. Now it shows the medium itself. */
+.channel{position:relative;height:100%;display:flex;flex-direction:column;align-items:flex-start;
+  padding:20px;border:1px solid var(--hair);border-radius:16px;background:#fffefb;
+  overflow:hidden;isolation:isolate;
+  transition:transform .24s,box-shadow .24s,border-color .24s}
+.channel::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;z-index:-1;
+  background:linear-gradient(180deg,transparent,var(--tone-wash));
+  transition:height .36s cubic-bezier(.2,.8,.3,1)}
+a.channel:hover{transform:translateY(-5px);box-shadow:var(--lift);border-color:var(--tone-ink)}
+a.channel:hover::before{height:100%}
+.ch-top{display:flex;align-items:center;gap:9px;width:100%}
+.ch-idx{flex:none;padding:5px 7px;border:1px solid var(--tone);border-radius:6px;
+  background:var(--tone-wash);font:500 10px/1 var(--mono);letter-spacing:.12em;
+  font-style:normal;color:var(--tone-ink)}
+.channel small{font:500 9px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--graphite)}
+.ch-art{display:flex;align-items:center;width:100%;height:76px;margin:16px 0 14px}
+.ch-art svg{width:auto;height:100%;display:block;overflow:visible;margin-left:-6px}
+.channel strong{font-family:var(--display);font-weight:600;font-size:24px;line-height:1.06;letter-spacing:-.032em}
+.ch-stat{display:flex;align-items:baseline;gap:7px;width:100%;margin-top:auto;
+  padding-top:13px;border-top:1px solid var(--hair);
+  font:500 9.5px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tone-ink)}
+.channel .signal{font-family:var(--display);font-weight:600;font-size:26px;line-height:1;
+  letter-spacing:-.04em;text-transform:none;color:var(--tone-ink)}
+.ch-cta{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-style:normal;
+  font:500 10px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
+.ch-cta i{font-style:normal;transition:transform .22s}
+a.channel:hover .ch-cta{color:var(--tone-ink)}
+a.channel:hover .ch-cta i{transform:translate(3px,-3px)}
 .channel-collage li[data-size="wide"]{grid-column:span 2}
-.channel-collage li[data-size="wide"] .channel{background:var(--paper-2)}
 .channel.is-soon{background:var(--paper-3);border-style:dashed}
-.channel.is-soon em{color:var(--faint)}
+.channel.is-soon .ch-cta{color:var(--faint)}
+
+/* each preview behaves like its own medium */
+.da-repo .cm{transform-origin:center;transform-box:fill-box;
+  transition:transform .34s cubic-bezier(.2,1.7,.4,1)}
+a.channel:hover .da-repo .cm{transform:scale(1.35)}
+a.channel:hover .da-repo .c2{transition-delay:.05s}
+a.channel:hover .da-repo .c3{transition-delay:.1s}
+a.channel:hover .da-repo .c4{transition-delay:.15s}
+a.channel:hover .da-repo .c5{transition-delay:.2s}
+.da-notes .nt{transition:transform .36s cubic-bezier(.2,.9,.3,1)}
+a.channel:hover .da-notes .n2{transform:translate(5px,-4px) rotate(3deg)}
+a.channel:hover .da-notes .n3{transform:translate(11px,-7px) rotate(6deg)}
+.da-letter .ln,.da-profile .ln{transition:transform .34s cubic-bezier(.2,.9,.3,1)}
+.da-letter .cap,.da-profile .av{transform-origin:center;transform-box:fill-box;
+  transition:transform .34s cubic-bezier(.2,1.7,.4,1)}
+a.channel:hover .da-letter .cap,a.channel:hover .da-profile .av{transform:scale(1.14)}
+a.channel:hover .da-letter .l1,a.channel:hover .da-profile .l1{transform:translateX(6px)}
+a.channel:hover .da-letter .l2,a.channel:hover .da-profile .l2{transform:translateX(11px)}
+a.channel:hover .da-letter .l3,a.channel:hover .da-profile .l3{transform:translateX(4px)}
+a.channel:hover .da-letter .l4,a.channel:hover .da-profile .l4{transform:translateX(9px)}
+.da-wave .bx{transform-origin:center;transform-box:fill-box}
+a.channel:hover .da-wave .bx{animation:bar 1.15s ease-in-out infinite alternate}
+a.channel:hover .da-wave .bx:nth-child(2n){animation-delay:.16s}
+a.channel:hover .da-wave .bx:nth-child(3n){animation-delay:.32s}
+a.channel:hover .da-wave .bx:nth-child(5n){animation-delay:.48s}
+@keyframes bar{to{transform:scaleY(.42)}}
 
 /* ---------------- footer ---------------- */
 .foot{padding:clamp(52px,7vw,100px) var(--gut) clamp(38px,5vw,64px);
@@ -502,6 +548,10 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
   .thread-btn:hover{padding-left:0}
   .door:hover .da-stack .k,.door:hover .da-map .nd,.door:hover .da-out .pt{transform:none}
   .door:hover .da-map .ed path,.door:hover .da-out .w{animation:none}
+  a.channel:hover .da-repo .cm,a.channel:hover .da-notes .nt,
+  a.channel:hover .da-letter .ln,a.channel:hover .da-profile .ln,
+  a.channel:hover .da-letter .cap,a.channel:hover .da-profile .av{transform:none}
+  a.channel:hover .da-wave .bx{animation:none}
 }
 
 
@@ -546,8 +596,25 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 .channel-collage--page{gap:16px;grid-template-columns:1fr}
 @media (min-width:640px){.channel-collage--page{grid-template-columns:repeat(2,1fr)}}
 @media (min-width:1000px){.channel-collage--page{grid-template-columns:repeat(3,1fr)}}
-.channel-collage--page .channel{min-height:210px;padding:24px}
-.channel-collage--page .channel strong{font-size:26px}
+.channel-collage--page .channel{padding:24px}
+.channel-collage--page .channel strong{font-size:27px}
+.channel-collage--page .ch-art{height:88px}
+
+/* the double-width card would otherwise be the emptiest one on the
+   page — lay it out sideways so the width is carrying something */
+@media (min-width:1000px){
+  .channel-collage--page li[data-size="wide"] .channel{
+    display:grid;column-gap:30px;align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-rows:auto auto 1fr auto auto}
+  li[data-size="wide"] .ch-top{grid-column:1;grid-row:1}
+  li[data-size="wide"] .channel strong{grid-column:1;grid-row:2;margin-top:18px;font-size:32px}
+  li[data-size="wide"] .ch-stat{grid-column:1;grid-row:4;margin-top:0}
+  li[data-size="wide"] .ch-cta{grid-column:1;grid-row:5}
+  li[data-size="wide"] .ch-art{grid-column:2;grid-row:1/6;height:100%;min-height:150px;
+    margin:0;justify-content:center}
+  li[data-size="wide"] .ch-art svg{width:100%;height:auto;max-height:100%;margin:0}
+}
 
 .talk-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
 .talk{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);
@@ -658,6 +725,9 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .door-idx,
 :root[lang="zh-Hans"] .door-top small,
 :root[lang="zh-Hans"] .door-stat,
+:root[lang="zh-Hans"] .ch-idx,
+:root[lang="zh-Hans"] .ch-stat,
+:root[lang="zh-Hans"] .ch-cta,
 :root[lang="zh-Hans"] .door-cta,
 :root[lang="zh-Hans"] .stack-cta,
 :root[lang="zh-Hans"] .th-row h3,
@@ -688,8 +758,12 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .door-idx,
 :root[lang="zh-Hans"] .door-top small,
 :root[lang="zh-Hans"] .door-stat,
+:root[lang="zh-Hans"] .ch-idx,
+:root[lang="zh-Hans"] .ch-stat,
 :root[lang="zh-Hans"] .th-row h3,
 :root[lang="zh-Hans"] .th-evidence small{font-size:11px}
+:root[lang="zh-Hans"] .ch-cta{font-size:11.5px}
+:root[lang="zh-Hans"] .channel .signal{font-family:var(--display);font-size:24px}
 :root[lang="zh-Hans"] .chips span,
 :root[lang="zh-Hans"] .hero-facts li,
 :root[lang="zh-Hans"] .about-path span,
