@@ -673,14 +673,6 @@ window.YI = {
       stat: { en: "UPDATES \u00b7 ENGLISH", zh: "动态 \u00b7 英文" },
       meta: { en: "Follow", zh: "关注" },
       href: "https://x.com/yiyibuilds"
-    },
-    {
-      id: "linkedin", index: "07", tone: "blue", art: "profile",
-      channel: { en: "LINKEDIN / BACKGROUND", zh: "LINKEDIN / 履历" },
-      label: { en: "Work and conversation", zh: "履历和联系方式" },
-      stat: { en: "BACKGROUND \u00b7 ENGLISH", zh: "\u5c65\u5386 \u00b7 \u82f1\u6587" },
-      meta: { en: "Connect", zh: "加个联系" },
-      href: "https://linkedin.com/in/thisisyiwang"
     }
   ],
 
