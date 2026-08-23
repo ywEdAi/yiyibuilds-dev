@@ -72,6 +72,46 @@ Below 820px the objects become a static grid and dragging is off, so every
 detail sheet also lists the lines that item sits on (`lineChips` in `app.js`).
 That is the accessible path, not a fallback: it is in the sheet on desktop too.
 
+## The three doors are rendered, not typed
+
+`doors` in `content.js` carries structure only — tone, index, which
+preview to draw — and the copy still comes from the `door*` keys in
+`ui`. A page opts in with `data-doors="work,atlas"` on the `.doors`
+container and gets exactly those, in that order, minus itself.
+
+The stat line under each door (`5 BUILDS · 3 EXPERIMENTS · 3 SYSTEMS`)
+is counted from the data at render time via `COUNTS` in `app.js`. Add a
+build and the door updates itself; there is no number to forget.
+
+Each door draws a preview of what is behind it (`DOOR_ART`), animated
+on hover: the builds deal out, the map draws its own edges, the
+channels carry outward. Same rule as `ART` — hand-authored SVG, tone
+coloured, no screenshots.
+
+## The open stack is the one dark panel
+
+`#open-stack` closes every page. It is deliberately the only inverted
+block on the site: the footer was the quietest thing here and it
+carries the one link that is not Yi's alone. It lists `systems` by name
+and state only — the notes live on `/work`, and repeating them in the
+footer would be the same paragraph twice.
+
+## A thread carries an answer
+
+Each entry in `threads` has a `stance` (the answer Yi would defend
+today), a `take` under every question, and `evidence` — the ids of the
+builds it was actually tested on, which render as links into `/work`.
+
+Every take is compressed from copy already written in `builds`; none of
+it is a new claim. The one question with no answer yet carries
+`open: true`, renders in coral, and says so in words. **Do not quietly
+answer it** — a section called *currently exploring* that has resolved
+everything is not exploring anything.
+
+The sheet is label-left, body-right, one row per thing a reader would
+ask, and wider than the build sheet (`.sheet.sheet-thread`, specificity
+on purpose — `.sheet` is declared later in the file).
+
 ## Content model
 
 All copy lives in `content.js`. Every human-readable string is `{en, zh}`;
@@ -136,6 +176,8 @@ link to its real filename on `localhost` and `file:`. Production is untouched.
 - The Atlas writes the product as **TACO**; this site writes **Tako**
 - Both the site and the Atlas say "a tech company", not Apple — the Atlas made
   that choice first and this follows it
+- The `/elsewhere` channel collage is still the flat-card treatment the doors
+  used to have; it is the next candidate if that section reads thin
 
 ## Do not
 

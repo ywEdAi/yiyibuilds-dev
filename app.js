@@ -149,6 +149,56 @@
     { ref: "small:history-timeline",   fx: .50, fy: .78, w: 122, tilt:  1.2 }
   ];
 
+  /* Door previews. Same rule as ART: hand-authored, tone-coloured,
+     no screenshots. Each shows what is behind the door rather than
+     decorating it, and comes alive on hover. 200x80 strip. */
+  var DOOR_ART = {
+    /* Work — the builds, stacked, ready to be dealt out */
+    stack: '<svg viewBox="0 0 200 80" class="da da-stack" aria-hidden="true">' +
+      '<g fill="#fffefb" stroke="var(--tone-ink)" stroke-width="2">' +
+      '<rect class="k k3" x="56" y="8" width="94" height="58" rx="9"/>' +
+      '<rect class="k k2" x="42" y="14" width="94" height="58" rx="9"/>' +
+      '<rect class="k k1" x="28" y="20" width="94" height="58" rx="9"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="3.4" stroke-linecap="round" opacity=".42">' +
+      '<path d="M42 40h64M42 53h40"/></g></svg>',
+
+    /* Atlas — the same objects, but wired up and laid out at once */
+    constellation: '<svg viewBox="0 0 200 80" class="da da-map" aria-hidden="true">' +
+      '<g class="ed" fill="none" stroke="var(--tone-ink)" stroke-width="1.7" stroke-dasharray="4 5">' +
+      '<path d="M30 58L72 24"/><path d="M72 24L124 44"/><path d="M124 44L172 20"/>' +
+      '<path d="M72 24L98 66"/><path d="M98 66L124 44"/></g>' +
+      '<g fill="var(--tone-ink)">' +
+      '<circle class="nd n1" cx="30" cy="58" r="5.5"/><circle class="nd n2" cx="72" cy="24" r="7.5"/>' +
+      '<circle class="nd n3" cx="124" cy="44" r="6.5"/><circle class="nd n4" cx="172" cy="20" r="5"/>' +
+      '<circle class="nd n5" cx="98" cy="66" r="5"/></g></svg>',
+
+    /* Elsewhere — one thing said, carried outward to several places */
+    broadcast: '<svg viewBox="0 0 200 80" class="da da-out" aria-hidden="true">' +
+      '<circle cx="42" cy="40" r="7.5" fill="var(--tone-ink)"/>' +
+      '<g fill="none" stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round">' +
+      '<path class="w w1" d="M60 26a30 30 0 010 28"/>' +
+      '<path class="w w2" d="M78 18a48 48 0 010 44"/>' +
+      '<path class="w w3" d="M96 10a66 66 0 010 60"/></g>' +
+      '<g fill="var(--tone-ink)" opacity=".55">' +
+      '<circle class="pt p1" cx="132" cy="22" r="4.5"/><circle class="pt p2" cx="158" cy="42" r="4.5"/>' +
+      '<circle class="pt p3" cx="128" cy="60" r="4.5"/><circle class="pt p4" cx="176" cy="18" r="3.5"/></g></svg>'
+  };
+
+  /* Counts under each door are computed, never typed, so they cannot
+     drift away from the data on the page they lead to. */
+  var COUNTS = {
+    builds:   function () { return D.builds.length; },
+    small:    function () { return D.smallThings.length; },
+    systems:  function () { return D.systems.length; },
+    objects:  function () { return D.builds.length + D.smallThings.length; },
+    lines:    function () { return D.lines.length; },
+    channels: function () { return D.elsewhere.length; },
+    stages:   function () { return D.talks.length; }
+  };
+  var COUNT_KEY = { builds: "statBuilds", small: "statExperiments", systems: "statSystems",
+                    objects: "statObjects", lines: "statLines",
+                    channels: "statChannels", stages: "statStages" };
+
   function lookup(ref) {
     var p = ref.split(":"), kind = p[0], id = p[1], i;
     var pool = kind === "build" ? D.builds : D.smallThings;
@@ -404,12 +454,63 @@
     }).join("");
   }
 
+  function doorStat(parts) {
+    return parts.map(function (k) {
+      return COUNTS[k]() + " " + ui(COUNT_KEY[k]);
+    }).join(" \u00b7 ");
+  }
+
+  function renderDoors() {
+    $$("[data-doors]").forEach(function (host) {
+      var want = host.dataset.doors.split(",").map(function (x) { return x.trim(); });
+      host.innerHTML = D.doors.filter(function (d) { return want.indexOf(d.id) >= 0; })
+        .map(function (d) {
+          return '<a class="door" data-tone="' + d.tone + '" href="' + pageHref(d.page) +
+            '" data-page="' + d.page + '">' +
+            '<span class="door-top"><i class="door-idx">' + d.index + "</i>" +
+            "<small>" + ui(d.eyebrowKey) + "</small></span>" +
+            '<span class="door-art" aria-hidden="true">' + DOOR_ART[d.art] + "</span>" +
+            "<strong>" + ui(d.titleKey) + "</strong>" +
+            '<span class="door-copy">' + ui(d.copyKey) + "</span>" +
+            '<span class="door-stat">' + doorStat(d.stat) + "</span>" +
+            '<em class="door-cta">' + ui(d.ctaKey) + ' <i aria-hidden="true">\u2192</i></em>' +
+            "</a>";
+        }).join("");
+    });
+  }
+
+  /* The open stack closes every page. It is the one dark panel on the
+     site on purpose — the footer was the quietest thing here and it is
+     carrying the only link that is not mine alone. */
+  function renderStack() {
+    var host = $("#open-stack"); if (!host) return;
+    var url = D.eduAiBuildersUrl || "https://github.com/edu-ai-builders";
+    host.innerHTML =
+      '<div class="stack-copy">' +
+        '<p class="eyebrow">' + ui("footEabEyebrow") + "</p>" +
+        "<h2>" + ui("footEabTitle") + "</h2>" +
+        "<p>" + ui("footEabCopy") + "</p>" +
+        '<a class="stack-cta" href="' + url + '" target="_blank" rel="noopener">' +
+          ui("footEabCta") + ' <span aria-hidden="true">\u2197</span></a>' +
+      "</div>" +
+      '<div class="stack-list"><p class="eyebrow">' + ui("stackLabel") + "</p><ul>" +
+        D.systems.map(function (sy) {
+          var inner = '<span class="sn">' + sy.title + "</span>" + stateChip(sy.state) +
+            (sy.href ? ' <i aria-hidden="true">\u2197</i>' : "");
+          return "<li>" + (sy.href
+            ? '<a href="' + sy.href + '" target="_blank" rel="noopener">' + inner + "</a>"
+            : '<span class="sd">' + inner + "</span>") + "</li>";
+        }).join("") + "</ul></div>";
+  }
+
   function renderThreads() {
     var host = $("#thread-list"); if (!host) return;
     host.innerHTML = D.threads.map(function (th) {
-      return '<li><button class="thread-btn" type="button" data-thread="' + th.id + '">' +
-        '<span class="n">' + th.number + '</span>' +
-        '<span class="t">' + t(th.short) + '</span>' +
+      return '<li><button class="thread-btn" type="button" data-tone="' + th.tone +
+        '" data-thread="' + th.id + '">' +
+        '<span class="n">' + th.number + "</span>" +
+        '<span class="tw"><span class="t">' + t(th.short) + "</span>" +
+        '<span class="s">' + t(th.stance) + "</span></span>" +
         '<span class="go">' + ui("labelThread") + "</span></button></li>";
     }).join("");
   }
@@ -440,6 +541,8 @@
     renderBench(); renderFacts(); renderScore(); syncHint();
     renderWorkIndex(); renderBuilds(); renderSmall();
     renderSystems(); renderThreads(); renderElsewhere(); renderTalks();
+    renderDoors(); renderStack();
+    fixLocalLinks();   /* the doors are rendered, so re-point them each time */
   }
 
   /* ================= i18n ================= */
@@ -508,15 +611,46 @@
     openLayer(layer, trigger);
   }
 
+  /* A thread that only asks questions is not worth opening. Every row
+     here is label-left, body-right so the sheet reads as a document
+     rather than one column of text against a lot of paper. */
+  function threadRow(labelKey, body, mod) {
+    return '<section class="th-row' + (mod ? " th-row--" + mod : "") + '">' +
+      "<h3>" + ui(labelKey) + "</h3><div>" + body + "</div></section>";
+  }
+
   function openThread(id, trigger) {
     var layer = $("#thread-layer"); if (!layer) return;
     var th = null, i;
     for (i = 0; i < D.threads.length; i++) if (D.threads[i].id === id) th = D.threads[i];
     if (!th) return;
-    $("#thread-body").innerHTML = '<p class="eyebrow">' + ui("threadsEyebrow") + " · " + th.number + "</p>" +
+
+    var qs = '<ol class="q-answers">' + th.questions.map(function (q) {
+      return "<li" + (q.open ? ' class="is-unsolved"' : "") + '><p class="q">' + t(q) + "</p>" +
+        '<p class="a">' + t(q.take) + "</p></li>";
+    }).join("") + "</ol>";
+
+    var ev = '<ul class="th-evidence">' + th.evidence.map(function (rid) {
+      var hit = lookup("build:" + rid) || lookup("small:" + rid);
+      if (!hit) return "";
+      var it = hit.item;
+      return '<li><a data-tone="' + it.tone + '" href="' + pageHref("work") + "#" + it.id +
+        '" data-page="work"><strong>' + (hit.kind === "build" ? it.title : t(it.title)) + "</strong>" +
+        "<small>" + (hit.kind === "build" ? t(it.kind) : ui("smallEyebrow")) + "</small>" +
+        '<i aria-hidden="true">\u2192</i></a></li>';
+    }).join("") + "</ul>";
+
+    var body = $("#thread-body");
+    body.parentNode.dataset.tone = th.tone;
+    body.innerHTML = '<p class="eyebrow">' + ui("threadsEyebrow") + " \u00b7 " + th.number + "</p>" +
       '<h2 id="thread-title">' + t(th.title) + "</h2>" +
-      "<p>" + t(th.copy) + "</p>" +
-      '<ul class="q-list">' + th.questions.map(function (q) { return "<li>" + t(q) + "</li>"; }).join("") + "</ul>";
+      '<div class="th-rows">' +
+        threadRow("labelPursuit", "<p>" + t(th.copy) + "</p>") +
+        threadRow("labelStance", '<p class="th-stance">' + t(th.stance) + "</p><p>" +
+                  t(th.stanceCopy) + "</p>", "stance") +
+        threadRow("labelOpen", qs) +
+        threadRow("labelTested", ev) +
+      "</div>";
     openLayer(layer, trigger);
   }
 
@@ -699,10 +833,6 @@
        place them again once it has, or the last row sits wrong */
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutBench);
     window.addEventListener("load", layoutBench);
-  }
-
-  if (D.eduAiBuildersUrl) {
-    $$("#door-eab").forEach(function (a) { a.href = D.eduAiBuildersUrl; });
   }
 
   applyLang(initialLang());

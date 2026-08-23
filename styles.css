@@ -255,13 +255,72 @@ a.system:hover .sys-arrow{color:var(--blue-ink);transform:translate(3px,-3px)}
 
 /* ---------------- 05 threads ---------------- */
 .thread-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--hair)}
-.thread-btn{display:flex;align-items:center;gap:clamp(16px,3vw,40px);width:100%;padding:26px 0;
-  border-bottom:1px solid var(--hair);text-align:left;transition:padding .22s,color .22s}
-.thread-btn:hover{padding-left:14px;color:var(--lilac-ink)}
-.thread-btn .n{font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--faint);flex:none}
-.thread-btn .t{flex:1;font-family:var(--display);font-weight:500;font-size:clamp(21px,2.7vw,34px);
+.thread-btn{position:relative;display:flex;align-items:flex-start;gap:clamp(14px,2.6vw,34px);
+  width:100%;padding:24px 12px 24px 0;border-bottom:1px solid var(--hair);text-align:left;
+  transition:padding-left .24s,background .24s}
+.thread-btn::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:0;
+  background:var(--tone-ink);transition:width .24s}
+.thread-btn:hover{padding-left:22px;background:linear-gradient(90deg,var(--tone-wash),transparent 72%)}
+.thread-btn:hover::before{width:4px}
+.thread-btn .n{flex:none;padding-top:7px;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--faint)}
+.thread-btn:hover .n{color:var(--tone-ink)}
+/* on a wide screen the question and the answer sit side by side —
+   the row was sprawling with the stance alone under a short title */
+.thread-btn .tw{flex:1;min-width:0;display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){
+  .thread-btn .tw{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);
+    gap:0 clamp(22px,3vw,46px);align-items:baseline}
+}
+.thread-btn .t{font-family:var(--display);font-weight:500;font-size:clamp(21px,2.6vw,32px);
   line-height:1.04;letter-spacing:-.035em}
-.thread-btn .go{font:500 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--graphite);flex:none}
+/* the answer, not only the question — it is the reason to open the row */
+.thread-btn .s{max-width:52ch;font-size:15.5px;line-height:1.55;color:var(--ink-2);
+  transition:color .24s}
+.thread-btn:hover .s{color:var(--tone-ink)}
+.thread-btn .go{flex:none;padding-top:7px;font:500 9.5px/1 var(--mono);letter-spacing:.14em;color:var(--graphite)}
+.thread-btn:hover .go{color:var(--tone-ink)}
+@media (max-width:640px){
+  .thread-btn{flex-wrap:wrap;gap:10px}
+  .thread-btn .go{width:100%;padding-top:0}
+}
+
+/* ---------------- the thread sheet ----------------
+   Label left, body right, one row per question the reader would
+   actually ask. Wider than the build sheet because it is a document,
+   not a card. */
+.sheet.sheet-thread{width:min(1020px,100%)}
+.sheet-thread h2{max-width:22ch}
+.th-rows{margin-top:26px;border-top:1px solid var(--hair)}
+.th-row{display:grid;gap:10px 28px;padding:22px 0;border-bottom:1px solid var(--hair);
+  grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){.th-row{grid-template-columns:158px minmax(0,1fr);gap:0 28px}}
+.th-row h3{margin:0;font:500 9.5px/1.7 var(--mono);letter-spacing:.15em;
+  text-transform:uppercase;color:var(--graphite)}
+.th-row p{margin:0 0 11px;font-size:15.5px;line-height:1.62}
+.th-row > div > p:last-child{margin-bottom:0}
+.th-row--stance > div{padding:18px 20px;border-radius:14px;background:var(--tone-wash);
+  border-left:3px solid var(--tone-ink)}
+.th-stance{font-family:var(--display);font-weight:600;font-size:clamp(20px,2.3vw,27px) !important;
+  line-height:1.16;letter-spacing:-.03em;color:var(--tone-ink)}
+.q-answers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.q-answers li{padding-left:18px;border-left:2px solid var(--hair-2)}
+.q-answers .q{margin:0;font-family:var(--display);font-weight:500;font-size:18.5px;
+  line-height:1.3;letter-spacing:-.02em;color:var(--ink)}
+.q-answers .a{margin:7px 0 0;font-size:14.5px;line-height:1.62;color:var(--ink-2)}
+/* the one I have not answered says so, and is coloured like it */
+.q-answers li.is-unsolved{border-left-color:var(--coral)}
+.q-answers li.is-unsolved .a{color:var(--coral-ink)}
+.th-evidence{list-style:none;margin:0;padding:0;display:grid;gap:10px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,186px),1fr))}
+.th-evidence a{position:relative;display:flex;flex-direction:column;gap:5px;padding:14px 34px 14px 16px;
+  border:1px solid var(--hair);border-radius:12px;background:var(--tone-wash);
+  transition:transform .2s,box-shadow .2s,border-color .2s}
+.th-evidence a:hover{transform:translateY(-3px);box-shadow:var(--lift-sm);border-color:var(--tone-ink)}
+.th-evidence strong{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.025em}
+.th-evidence small{font:500 9px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tone-ink)}
+.th-evidence i{position:absolute;right:14px;top:14px;font-style:normal;color:var(--tone-ink);
+  transition:transform .2s}
+.th-evidence a:hover i{transform:translateX(3px)}
 
 /* ---------------- 06 elsewhere ---------------- */
 .channel-collage{list-style:none;margin:0;padding:0;display:grid;gap:14px;
@@ -282,20 +341,91 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 /* ---------------- footer ---------------- */
 .foot{padding:clamp(52px,7vw,100px) var(--gut) clamp(38px,5vw,64px);
   border-top:1px solid var(--hair);background:var(--paper-2)}
-.doors{display:grid;gap:16px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
-.door{position:relative;display:flex;flex-direction:column;gap:11px;padding:clamp(24px,3.4vw,38px);
-  border:1px solid var(--hair);border-radius:18px;background:#fffefb;
-  transition:transform .2s,box-shadow .2s,border-color .2s}
-.door:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:var(--ink)}
-.door strong{font-family:var(--display);font-weight:600;font-size:clamp(25px,3.2vw,38px);line-height:1;letter-spacing:-.038em}
-.door span{color:var(--ink-2);font-size:15px;line-height:1.55;max-width:40ch}
-.door em{margin-top:6px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;font-style:normal}
-.door i{position:absolute;right:clamp(18px,3vw,30px);top:clamp(18px,3vw,30px);
-  font-style:normal;font-size:22px;color:var(--graphite);transition:transform .2s}
-.door:hover i{transform:translate(3px,-3px)}
-.door-atlas{background:linear-gradient(160deg,#fffefb,var(--blue-wash))}
-.door-eab{background:linear-gradient(160deg,#fffefb,var(--moss-wash))}
-.door.is-soon{border-style:dashed;background:var(--paper-3)}
+/* A door has to show what is behind it. Each one carries a preview
+   drawn in its own tone, and a stat line counted from the data on the
+   page it leads to — an arrow on its own was not telling anyone
+   anything. */
+.doors{display:grid;gap:14px;margin-top:26px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,282px),1fr))}
+.door{position:relative;display:flex;flex-direction:column;align-items:flex-start;
+  padding:clamp(20px,2.6vw,28px);border:1px solid var(--hair);border-radius:18px;
+  background:#fffefb;overflow:hidden;isolation:isolate;
+  transition:transform .24s,box-shadow .24s,border-color .24s}
+.door::before{content:"";position:absolute;left:0;right:0;bottom:0;height:0;z-index:-1;
+  background:linear-gradient(180deg,transparent,var(--tone-wash));
+  transition:height .36s cubic-bezier(.2,.8,.3,1)}
+.door:hover{transform:translateY(-5px);box-shadow:var(--lift);border-color:var(--tone-ink)}
+.door:hover::before{height:100%}
+.door-top{display:flex;align-items:center;gap:10px;width:100%}
+.door-idx{flex:none;padding:5px 7px;border:1px solid var(--tone);border-radius:6px;
+  background:var(--tone-wash);font:500 10px/1 var(--mono);letter-spacing:.12em;
+  font-style:normal;color:var(--tone-ink)}
+.door-top small{font:500 9px/1.3 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--graphite)}
+.door-art{display:flex;align-items:center;width:100%;height:84px;margin:18px 0 15px}
+.door-art svg{width:auto;height:100%;display:block;overflow:visible;margin-left:-6px}
+.door strong{font-family:var(--display);font-weight:600;font-size:clamp(24px,2.9vw,34px);
+  line-height:1;letter-spacing:-.038em}
+.door-copy{margin-top:9px;color:var(--ink-2);font-size:14.5px;line-height:1.55;max-width:36ch}
+.door-stat{width:100%;margin-top:15px;padding-top:13px;border-top:1px solid var(--hair);
+  font:500 9.5px/1.6 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tone-ink)}
+.door-cta{display:inline-flex;align-items:center;gap:7px;margin-top:13px;font-style:normal;
+  font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.door-cta i{font-style:normal;transition:transform .22s}
+.door:hover .door-cta{color:var(--tone-ink)}
+.door:hover .door-cta i{transform:translateX(5px)}
+
+/* the previews come alive on hover — each one behaves like the thing
+   it stands for: the builds deal out, the map draws itself, the
+   channels carry outward */
+.da-stack .k{transition:transform .36s cubic-bezier(.2,.9,.3,1)}
+.door:hover .da-stack .k2{transform:translate(7px,-5px)}
+.door:hover .da-stack .k3{transform:translate(14px,-10px)}
+.da-map .nd{transform-origin:center;transform-box:fill-box;
+  transition:transform .34s cubic-bezier(.2,1.7,.4,1)}
+.door:hover .da-map .ed path{animation:crawl 9s linear infinite}
+.door:hover .da-map .nd{transform:scale(1.34)}
+.door:hover .da-map .n2{transition-delay:.04s}
+.door:hover .da-map .n3{transition-delay:.09s}
+.door:hover .da-map .n5{transition-delay:.14s}
+.door:hover .da-map .n4{transition-delay:.19s}
+.da-out .w{opacity:.3}
+.da-out .pt{transform-origin:center;transform-box:fill-box;transition:transform .3s}
+.door:hover .da-out .w{animation:pulseOut 1.9s ease-out infinite}
+.door:hover .da-out .w2{animation-delay:.24s}
+.door:hover .da-out .w3{animation-delay:.48s}
+.door:hover .da-out .pt{transform:scale(1.4)}
+@keyframes pulseOut{0%{opacity:0}28%{opacity:.9}100%{opacity:0}}
+
+/* ---------------- the open stack ----------------
+   The one dark panel on the site. The footer was the quietest thing
+   here and it carries the only link that is not mine alone. */
+.stack{display:grid;gap:clamp(24px,4vw,52px);padding:clamp(26px,3.6vw,44px);
+  border-radius:20px;background:var(--ink);color:var(--paper);
+  grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.stack{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+.stack .eyebrow{color:var(--tone)}
+.stack h2{margin:12px 0 0;font-family:var(--display);font-weight:600;
+  font-size:clamp(30px,4vw,50px);line-height:1;letter-spacing:-.042em;color:#fff}
+.stack-copy p{margin:13px 0 0;max-width:42ch;color:rgba(252,250,244,.72);
+  font-size:15.5px;line-height:1.6}
+.stack-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:12px 19px;
+  border-radius:999px;background:var(--tone);color:#101110;
+  font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  transition:transform .2s,box-shadow .2s}
+.stack-cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.stack-list ul{list-style:none;margin:13px 0 0;padding:0}
+.stack-list li{border-top:1px solid rgba(252,250,244,.16)}
+.stack-list li:last-child{border-bottom:1px solid rgba(252,250,244,.16)}
+.stack-list a,.stack-list .sd{display:flex;align-items:center;gap:12px;padding:14px 2px;
+  color:var(--paper);transition:padding-left .2s,color .2s}
+.stack-list .sn{flex:1;font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:-.025em}
+.stack-list a:hover{padding-left:9px}
+.stack-list a:hover .sn{color:var(--tone)}
+.stack-list i{font-style:normal;color:rgba(252,250,244,.5)}
+.stack-list .state{color:rgba(252,250,244,.6)}
+.stack-list .state::before{background:var(--tone)}
+.stack-list .state[data-state="building"]::before,
+.stack-list .state[data-state="notpublic"]::before{background:rgba(252,250,244,.4)}
 .foot-note{margin:clamp(30px,4vw,50px) 0 0;font:500 9.5px/1 var(--mono);letter-spacing:.17em;color:var(--faint)}
 
 /* ---------------- layers ---------------- */
@@ -370,6 +500,8 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
   .obj{transform:none !important}
   .obj:hover,.door:hover,.channel:hover,.cta:hover{transform:none}
   .thread-btn:hover{padding-left:0}
+  .door:hover .da-stack .k,.door:hover .da-map .nd,.door:hover .da-out .pt{transform:none}
+  .door:hover .da-map .ed path,.door:hover .da-out .w{animation:none}
 }
 
 
@@ -406,11 +538,6 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 .build-anchor:hover span,.build-anchor:focus-visible span{opacity:1}
 .build:target .build-q{color:var(--tone-ink)}
 
-/* ---------------- doors ---------------- */
-.doors-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.door-work{background:linear-gradient(160deg,#fffefb,var(--peach-wash))}
-.door-elsewhere{background:linear-gradient(160deg,#fffefb,var(--lilac-wash))}
-
 /* a second, quieter call to action beside the primary one */
 .cta-ghost{background:none;color:var(--ink);border:1px solid var(--hair-2)}
 .cta-ghost:hover{background:var(--ink);color:var(--paper)}
@@ -430,7 +557,7 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 @media (max-width:760px){.talk{grid-template-columns:1fr;gap:8px}}
 
 /* ---------------- footer ---------------- */
-.foot .door-eab{margin-top:20px}
+.foot .stack{margin-top:24px}
 .foot-nav{display:flex;flex-wrap:wrap;align-items:center;gap:14px;
   margin-top:clamp(28px,4vw,44px);padding-top:20px;border-top:1px solid var(--hair)}
 .foot-nav a{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
@@ -490,6 +617,11 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .thread-btn .t,
 :root[lang="zh-Hans"] .channel strong,
 :root[lang="zh-Hans"] .door strong,
+:root[lang="zh-Hans"] .th-stance,
+:root[lang="zh-Hans"] .q-answers .q,
+:root[lang="zh-Hans"] .th-evidence strong,
+:root[lang="zh-Hans"] .stack h2,
+:root[lang="zh-Hans"] .stack-list .sn,
 :root[lang="zh-Hans"] .build-meta .idx{
   font-family:var(--display),var(--display-zh);letter-spacing:0;line-height:1.18}
 :root[lang="zh-Hans"] .line-chips li,
@@ -523,7 +655,13 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .thread-btn .go,
 :root[lang="zh-Hans"] .channel em,
 :root[lang="zh-Hans"] .channel small,
-:root[lang="zh-Hans"] .door em,
+:root[lang="zh-Hans"] .door-idx,
+:root[lang="zh-Hans"] .door-top small,
+:root[lang="zh-Hans"] .door-stat,
+:root[lang="zh-Hans"] .door-cta,
+:root[lang="zh-Hans"] .stack-cta,
+:root[lang="zh-Hans"] .th-row h3,
+:root[lang="zh-Hans"] .th-evidence small,
 :root[lang="zh-Hans"] .about-path span,
 :root[lang="zh-Hans"] .line-chips h3,
 :root[lang="zh-Hans"] .build-sec h3{
@@ -543,9 +681,15 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .work-index a,
 :root[lang="zh-Hans"] .small-link,
 :root[lang="zh-Hans"] .system-cta,
-:root[lang="zh-Hans"] .door em,
+:root[lang="zh-Hans"] .door-cta,
+:root[lang="zh-Hans"] .stack-cta,
 :root[lang="zh-Hans"] .channel em,
 :root[lang="zh-Hans"] .thread-btn .go{font-size:11.5px}
+:root[lang="zh-Hans"] .door-idx,
+:root[lang="zh-Hans"] .door-top small,
+:root[lang="zh-Hans"] .door-stat,
+:root[lang="zh-Hans"] .th-row h3,
+:root[lang="zh-Hans"] .th-evidence small{font-size:11px}
 :root[lang="zh-Hans"] .chips span,
 :root[lang="zh-Hans"] .hero-facts li,
 :root[lang="zh-Hans"] .about-path span,
@@ -559,7 +703,18 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
 :root[lang="zh-Hans"] .page-head{max-width:34em}
 :root[lang="zh-Hans"] .page-head .band-note{max-width:31em}
 :root[lang="zh-Hans"] .build-sec p{max-width:31em}
-:root[lang="zh-Hans"] .door span{max-width:21em}
+:root[lang="zh-Hans"] .door-copy{max-width:20em}
+:root[lang="zh-Hans"] .thread-btn .s{max-width:32em}
+:root[lang="zh-Hans"] .th-row p,
+:root[lang="zh-Hans"] .q-answers .a{max-width:33em}
+:root[lang="zh-Hans"] .stack-copy p{max-width:24em}
+/* the display faces set their own tight leading; 汉字 need it back */
+:root[lang="zh-Hans"] .th-row p,
+:root[lang="zh-Hans"] .q-answers .a,
+:root[lang="zh-Hans"] .thread-btn .s,
+:root[lang="zh-Hans"] .stack-copy p{line-height:1.78}
+:root[lang="zh-Hans"] .th-stance{line-height:1.4}
+:root[lang="zh-Hans"] .q-answers .q{line-height:1.5}
 :root[lang="zh-Hans"] .sheet-about p,
 :root[lang="zh-Hans"] .sheet-about h2,
 :root[lang="zh-Hans"] .talk p{max-width:31em}

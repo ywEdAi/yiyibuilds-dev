@@ -42,10 +42,25 @@ window.YI = {
 
       threadsEyebrow: "CURRENTLY EXPLORING",
       threadsTitle: "The questions on my desk.",
-      threadsNote: "Not conclusions. The loose threads I am pulling right now.",
+      threadsNote: "Not conclusions — but not only questions either. Each one has an answer I am willing to defend today, and the part I have not solved.",
+      labelPursuit: "WHAT I'M AFTER",
+      labelStance: "WHERE I'VE GOT TO",
+      labelOpen: "STILL OPEN",
+      labelTested: "TESTED IN",
 
       doorsEyebrow: "THREE DOORS",
       doorsTitle: "Same work, three ways in.",
+      doorsNote: "One body of work. Pick the way you would rather read it.",
+      doorWorkEyebrow: "THE BUILDS THEMSELVES",
+      doorAtlasEyebrow: "THE WHOLE THING AT ONCE",
+      doorElsewhereEyebrow: "WHERE IT GETS PUBLISHED",
+      statBuilds: "BUILDS",
+      statExperiments: "EXPERIMENTS",
+      statSystems: "SYSTEMS",
+      statObjects: "OBJECTS",
+      statLines: "THROUGH-LINES",
+      statChannels: "CHANNELS",
+      statStages: "STAGES",
       doorWorkTitle: "Work",
       doorWorkCopy: "The builds themselves — what I was trying to figure out, what I made, what it taught me.",
       doorWorkCta: "See the builds",
@@ -80,6 +95,7 @@ window.YI = {
       footEabTitle: "Edu AI Builders",
       footEabCopy: "An open-source stack for building pedagogical AI. Started by me, not only mine.",
       footEabCta: "Open the stack",
+      stackLabel: "IN THE STACK SO FAR",
       footNavLabel: "GO TO",
       footNote: "Question → experiment → artifact → learning",
 
@@ -133,10 +149,25 @@ window.YI = {
 
       threadsEyebrow: "正在探索",
       threadsTitle: "还摊在桌上的问题。",
-      threadsNote: "这些不是结论，是我现在正在拽的几根线头。",
+      threadsNote: "不是结论，但也不只是问题。每一条我都写了今天愿意为它辩护的答案，以及还没解决的那块。",
+      labelPursuit: "我在追什么",
+      labelStance: "目前走到哪",
+      labelOpen: "还没解决的",
+      labelTested: "在哪些东西上试过",
 
       doorsEyebrow: "三个入口",
       doorsTitle: "同样的东西，三种进法。",
+      doorsNote: "同一批东西，你想怎么看，挑一个入口。",
+      doorWorkEyebrow: "东西本身",
+      doorAtlasEyebrow: "一次全摊开",
+      doorElsewhereEyebrow: "发出去的地方",
+      statBuilds: "个作品",
+      statExperiments: "个小实验",
+      statSystems: "个系统",
+      statObjects: "样东西",
+      statLines: "条线索",
+      statChannels: "个渠道",
+      statStages: "个讲台",
       doorWorkTitle: "作品",
       doorWorkCopy: "作品本身。当时想搞清楚什么，做了什么，最后学到了什么。",
       doorWorkCta: "去看作品",
@@ -171,6 +202,7 @@ window.YI = {
       footEabTitle: "Edu AI Builders",
       footEabCopy: "一套开源的教学型 AI 工具栈。我起的头，但不是我一个人的。",
       footEabCta: "去 GitHub 看",
+      stackLabel: "目前栈里有什么",
       footNavLabel: "去哪里",
       footNote: "问题 → 实验 → 作品 → 学到的东西",
 
@@ -425,49 +457,165 @@ window.YI = {
     }
   ],
 
-  /* ---------- currently exploring ---------- */
+  /* ---------- the three doors -------------------------------------
+     Rendered rather than hard-coded, so the counts under each door
+     are computed from the data on this page and cannot drift.
+  ------------------------------------------------------------------ */
+  doors: [
+    { id: "work", page: "work", tone: "peach", index: "01", art: "stack",
+      eyebrowKey: "doorWorkEyebrow", titleKey: "doorWorkTitle",
+      copyKey: "doorWorkCopy", ctaKey: "doorWorkCta",
+      stat: ["builds", "small", "systems"] },
+    { id: "atlas", page: "atlas", tone: "blue", index: "02", art: "constellation",
+      eyebrowKey: "doorAtlasEyebrow", titleKey: "doorAtlasTitle",
+      copyKey: "doorAtlasCopy", ctaKey: "doorAtlasCta",
+      stat: ["objects", "lines"] },
+    { id: "elsewhere", page: "elsewhere", tone: "lilac", index: "03", art: "broadcast",
+      eyebrowKey: "doorElsewhereEyebrow", titleKey: "doorElsewhereTitle",
+      copyKey: "doorElsewhereCopy", ctaKey: "doorElsewhereCta",
+      stat: ["channels", "stages"] }
+  ],
+
+  /* ---------- currently exploring -----------------------------------
+     A thread that only asks questions is a thread nobody can argue
+     with. Each one carries a `stance` — the answer I would defend
+     today — a `take` under every question, and the builds it was
+     actually tested on. Every take is compressed from copy already
+     written above; the one place I have nothing is marked as such.
+  ------------------------------------------------------------------ */
   threads: [
     {
-      id: "teaching", number: "01",
+      id: "teaching", number: "01", tone: "coral",
       short: { en: "Teaching AI<br>to teach", zh: "教 AI<br>怎么教" },
       title: { en: "Answers are not the same thing as teaching.", zh: "把答案给出来，和教会一个人，是两回事。" },
       copy: {
         en: "I am exploring what an AI system needs in order to notice difficulty, choose a scaffold, and help someone do the cognitive work — not merely produce more explanation.",
         zh: "我在琢磨：一个 AI 系统要具备什么，才能看出对方卡在哪、挑一个合适的脚手架，然后帮他自己把那部分脑力活干完，而不是再讲一遍。"
       },
+      stance: {
+        en: "The smallest useful move is almost never more explanation.",
+        zh: "最有用的那一下，几乎从来不是再讲一遍。"
+      },
+      stanceCopy: {
+        en: "Every time I have made a system explain harder, it helped less than making the learner do one small piece of the work themselves. That is the pattern I keep testing, and so far it has held.",
+        zh: "每次我把系统讲得更细，效果都不如让学习者自己动手做一小块。这个规律我一直在反复试，到目前为止还没被推翻。"
+      },
       questions: [
-        { en: "What evidence of understanding is available?", zh: "有哪些证据能看出他是不是真懂了？" },
-        { en: "Which intervention is smallest but useful?", zh: "最小但还有用的介入是哪一个？" },
-        { en: "When should the system wait?", zh: "系统什么时候应该忍住不动？" }
-      ]
+        {
+          en: "What evidence of understanding is available?",
+          zh: "有哪些证据能看出他是不是真懂了？",
+          take: {
+            en: "What the learner asks for, and what they can still retrieve later without help. YouTube Sensei treats the learner's own question as the primary signal, not a quiz score.",
+            zh: "他主动问什么，以及过一阵子还能不能自己想起来。YouTube Sensei 把学习者自己提的问题当成最主要的信号，而不是测验分数。"
+          }
+        },
+        {
+          en: "Which intervention is smallest but useful?",
+          zh: "最小但还有用的介入是哪一个？",
+          take: {
+            en: "A retrieval prompt, not a fuller explanation. Pulling one expression back across several videos did more for retention than teaching it twice inside one.",
+            zh: "让他自己回想一下，而不是讲得更全。同一个表达在几支影片里被反复提取，比在一支影片里讲两遍记得牢。"
+          }
+        },
+        {
+          en: "When should the system wait?",
+          zh: "系统什么时候应该忍住不动？",
+          take: {
+            en: "While the person is still working. In Coach Presence a suggested plan stays a suggestion until the mentee confirms it — the system never gets to decide that something happened.",
+            zh: "在人还在做的时候。Coach Presence 里，建议在学员确认之前一直只是建议，系统没资格替他认定这件事发生了。"
+          }
+        }
+      ],
+      evidence: ["sensei", "coach"]
     },
     {
-      id: "models", number: "02",
+      id: "models", number: "02", tone: "blue",
       short: { en: "Executable<br>pedagogy", zh: "跑得起来的<br>教学法" },
       title: { en: "Can a teaching idea become something a system can run?", zh: "一个教学想法，能不能变成系统真的跑得起来的东西？" },
       copy: {
         en: "Learning science often lives in papers and prose. I am interested in the representations that make a pedagogical model inspectable, configurable, and reusable inside a product.",
         zh: "学习科学大多只活在论文和文字里。我关心的是：什么样的表达方式，能让一个教学模型在产品里变得看得见、调得动、也能被别人拿去用。"
       },
+      stance: {
+        en: "A method only travels once it is written as something a system can run.",
+        zh: "一套方法，只有被写成系统跑得动的样子，才带得走。"
+      },
+      stanceCopy: {
+        en: "Not a paper and not a prompt. A structure a person can read and edit, that a product can then execute the same way twice — with the subject matter filled in each time.",
+        zh: "不是一篇论文，也不是一段提示词。是一个人看得懂、改得动的结构，产品拿去跑两次结果一致，具体是什么内容每次现填。"
+      },
       questions: [
-        { en: "What must stay human-readable?", zh: "哪些部分必须让人看得懂？" },
-        { en: "What becomes a template?", zh: "哪些部分应该做成模板？" },
-        { en: "How do we keep context without making the model rigid?", zh: "怎么保住上下文，又不让模型变死？" }
-      ]
+        {
+          en: "What must stay human-readable?",
+          zh: "哪些部分必须让人看得懂？",
+          take: {
+            en: "The method itself. In Coach Studio the coach's profile, teaching examples, and style are things a person writes down and can read back — not weights, not a hidden prompt.",
+            zh: "方法本身。Coach Studio 里，教练的档案、教学案例、说话的方式，都是人写下来、还能翻回去看的东西，不是权重，也不是藏起来的提示词。"
+          }
+        },
+        {
+          en: "What becomes a template?",
+          zh: "哪些部分应该做成模板？",
+          take: {
+            en: "The structure, never the content. Tako turns pedagogy into a template that carries across subjects; what subject it is gets filled in each time it runs.",
+            zh: "结构可以做成模板，内容不行。Tako 把教学法做成能跨学科套用的模板，是什么学科，每跑一次现填。"
+          }
+        },
+        {
+          en: "How do we keep context without making the model rigid?",
+          zh: "怎么保住上下文，又不让模型变死？",
+          take: {
+            en: "Bound it. Verso holds context around one article — its structure and the decisions already made — rather than around everything. Bounded context turned out to beat more context.",
+            zh: "把它圈住。Verso 只围着一篇文章保上下文：它的结构，还有你已经做过的判断。划出边界，比什么都记要管用。"
+          }
+        }
+      ],
+      evidence: ["coach", "tako", "verso"]
     },
     {
-      id: "reliability", number: "03",
+      id: "reliability", number: "03", tone: "moss",
       short: { en: "AI that knows<br>when to pause", zh: "知道什么时候<br>该停手的 AI" },
       title: { en: "Powerful AI is useful only when people can trust it.", zh: "AI 再强，人信不过就没用。" },
       copy: {
         en: "In high-judgment contexts, reliability is not just whether an answer is correct. It includes visibility, reversibility, boundaries, and leaving space for human judgment.",
         zh: "在需要人做判断的场景里，可靠不只是答案对不对。还要看：改了什么看不看得见、这一步能不能撤回、边界划在哪，以及有没有给人的判断留位置。"
       },
+      stance: {
+        en: "Reliability is mostly a question of what a person can see and undo.",
+        zh: "可靠这件事，大部分要看人能不能看见、能不能撤回。"
+      },
+      stanceCopy: {
+        en: "Being right matters, but it is not what makes someone willing to keep using a system on work that counts. Visibility and reversibility are — and they are cheaper to build than a better model.",
+        zh: "答对当然重要，但让人敢在要紧的活上一直用下去的不是答对，是看得见和撤得回。而且这两样比换个更强的模型便宜得多。"
+      },
       questions: [
-        { en: "Can the user inspect what changed?", zh: "用户看得清到底改了什么吗？" },
-        { en: "Can they reverse the action?", zh: "这一步能撤回吗？" },
-        { en: "Does the system know when not to intervene?", zh: "系统知道什么时候不该插手吗？" }
-      ]
+        {
+          en: "Can the user inspect what changed?",
+          zh: "用户看得清到底改了什么吗？",
+          take: {
+            en: "In Verso, yes by construction: every AI edit — whole document or selection — is previewed before it lands. The preview is not a safety feature bolted on, it is the product.",
+            zh: "Verso 里是设计成这样的：AI 每一次改动，全文也好、选中的一段也好，落地之前先给你看。那个预览不是后加的保险，它本身就是产品。"
+          }
+        },
+        {
+          en: "Can they reverse the action?",
+          zh: "这一步能撤回吗？",
+          take: {
+            en: "This is the load-bearing one. Authorship survives when change is visible and reversible, and that mattered more than any improvement to the generation itself.",
+            zh: "这条才是真正承重的。只要改动看得见、能撤回，这篇东西就还是你的。这比把生成本身做得更强更管用。"
+          }
+        },
+        {
+          en: "Does the system know when not to intervene?",
+          zh: "系统知道什么时候不该插手吗？",
+          open: true,
+          take: {
+            en: "Not yet — this is the part I have not solved. All of these systems know how to propose. None of them decides on its own to stay quiet; that judgment is still mine, sitting outside the system.",
+            zh: "还不知道。这块是我没解决的。这几个系统都会提议，但没有一个能自己决定闭嘴。那个判断现在还在我身上，在系统外面。"
+          }
+        }
+      ],
+      evidence: ["verso", "omniverse"]
     }
   ],
 
