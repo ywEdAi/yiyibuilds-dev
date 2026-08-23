@@ -1,4 +1,4 @@
-# yiyibuilds.dev — Yi Builds
+# yiyi-builds.dev — Yi Builds
 
 Yi Wang's personal site. One repo, one Vercel project, one domain.
 
@@ -15,7 +15,7 @@ No build step. Plain HTML/CSS/JS, deployed as static files.
 
 | URL | File | Holds |
 |---|---|---|
-| `/` | `index.html` | Hero, the workbench, currently exploring, three doors |
+| `/` | `index.html` | Who is talking + the workbench, currently exploring, three doors |
 | `/work` | `work.html` | Five builds (deep-linkable), small things, systems |
 | `/atlas` | `atlas/index.html` | The Practice Atlas — the same work as a node/edge map |
 | `/elsewhere` | `elsewhere.html` | Channels, then talks and teaching |
@@ -40,15 +40,37 @@ Three changes were made to the copied file, all of them marked in-place:
 - a fixed `.yb-back` link home, with `.sidebar{top:62px}` so the two never overlap
 - the dead `ywEdAi/tako` and `ywEdAi/AI-Youtube-sensei` links (see below)
 
-## The workbench is not a graph
+## The hero is two columns
 
-The first screen is a bounded table holding eight draggable objects. It is
-deliberately **not** the Atlas: no edges, no zoom, no pan, and dragging changes
-nothing. It is tactile play, not navigation. If it ever starts reading as a
-node/edge diagram, remove the tilt and cut the object count — the map is the
-Atlas's job, and duplicating it blurs both.
+Left: the avatar (`assets/yi.jpg`), the line, and three facts from the Atlas
+`me` node. Right: the workbench. Below 1060px it stacks, copy first. The
+avatar is cropped square and clipped round in CSS — swap the file and nothing
+else has to change.
 
-Below 820px the objects become a static grid and dragging is off.
+## The workbench: carry one thing to another
+
+The first screen is a bounded table holding eight draggable objects. Drag is
+not decoration and it is not navigation — it is the only way to find the four
+**through-lines** in `content.js`, each of which runs through three of the
+eight. Pick a card up and everything it has nothing in common with dims. Drop
+it on a lit one and it snaps alongside, both take the line's colour, a thread
+is drawn, and the line surfaces for a few seconds. Four dots in the corner
+track how many you have found. Drop two unrelated things together and they
+shrug.
+
+Every line is traceable to copy already in `content.js` — `confirm` to the
+preview step in Verso/Omniverse/Coach, `method` to Coach's own `learned`
+string, and so on. Do not add a line that is not already argued somewhere on
+the site.
+
+Still deliberately **not** the Atlas: nothing stays drawn, you see two at a
+time rather than all of it, and discovery resets every session. If it ever
+starts reading as a node/edge diagram, cut it back — the map is the Atlas's
+job, and duplicating it blurs both.
+
+Below 820px the objects become a static grid and dragging is off, so every
+detail sheet also lists the lines that item sits on (`lineChips` in `app.js`).
+That is the accessible path, not a fallback: it is in the sheet on desktop too.
 
 ## Content model
 
@@ -60,6 +82,21 @@ function no-ops when its host is absent — that is how three pages share one sc
 Static chrome uses `data-i18n` (textContent) and `data-i18n-html` (innerHTML),
 keyed into `ui[lang]`. Language persists in `localStorage.yiLang` and follows the
 reader across pages.
+
+**The zh is written, not translated.** It is allowed to be shorter, blunter,
+and differently structured than the en beside it. If a zh string reads like a
+rendering of its English neighbour it is wrong — the tells are the em-dash
+clause (`—— …`) and abstract nouns where a verb would do.
+
+There is a matching typographic system at the end of `styles.css`. Two things
+break when the same CSS carries 中文, and neither is the copy's fault: the
+display faces have no CJK glyphs (so `--display-zh` / `--sans-zh` are appended
+after them, Latin-first, and only CJK falls through), and every measure written
+in `ch` comes out half as wide as intended, because a Han character is roughly
+two `ch` — hence the `em` re-statements under `:root[lang="zh-Hans"]`. Latin
+tracking (`.17em`) reads as broken-apart on 汉字, and 9px mono is unreadable,
+so the chrome is re-stated too. Fix zh problems there, never by making the
+English worse.
 
 Keep `ui.en` and `ui.zh` at equal key counts:
 
@@ -77,7 +114,8 @@ console.log(Object.keys(u.en).length,Object.keys(u.zh).length)"
    Tako has no public repo under either org, so it is unlinked on purpose.
 3. **No screenshots.** Every image on `/`, `/work` and `/elsewhere` is a
    hand-authored inline SVG in `app.js` (`ART`), coloured by CSS custom
-   properties. The Atlas keeps its own photography.
+   properties. The one raster file is the avatar. The Atlas keeps its own
+   photography.
 
 ## Local preview
 
@@ -96,6 +134,8 @@ link to its real filename on `localhost` and `file:`. Production is untouched.
 - 小红书 and 中文播客 have `href: null` and render as dashed cards
 - Learner Simulation is described in the Atlas but is not in `smallThings`
 - The Atlas writes the product as **TACO**; this site writes **Tako**
+- Both the site and the Atlas say "a tech company", not Apple — the Atlas made
+  that choice first and this follows it
 
 ## Do not
 

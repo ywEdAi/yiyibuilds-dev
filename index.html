@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=8">
-  <script src="/content.js?v=8" defer></script>
-  <script src="/app.js?v=8" defer></script>
+  <link rel="stylesheet" href="/styles.css?v=14">
+  <script src="/content.js?v=14" defer></script>
+  <script src="/app.js?v=14" defer></script>
 </head>
 <body data-page-id="home">
   <a class="skip-link" href="#threads" data-i18n="skip">Skip to the content</a>
@@ -36,23 +36,32 @@
     <!-- ============ HERO + WORKBENCH ============ -->
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="kicker" data-i18n="heroKicker">HI, I'M YI ✦</p>
+        <div class="hero-id">
+          <img class="hero-avatar" src="/assets/yi.jpg" alt="Yi Wang" width="92" height="92" decoding="async">
+          <p class="kicker" data-i18n="heroKicker">HI, I'M YI ✦</p>
+        </div>
         <h1 id="hero-title">
           <span data-i18n="heroLine1">I build things</span><br>
           <span data-i18n="heroLine2">to understand how</span><br>
           <span data-i18n="heroLine3">people</span><mark data-i18n="heroMark">learn.</mark>
         </h1>
-        <p class="hero-sub" data-i18n="heroSub">Products, experiments, and systems for learning with AI. Pick something up.</p>
+        <p class="hero-sub" data-i18n="heroSub">Nine years of production ML at a tech company, and a doctorate in education. I am putting the two together.</p>
+        <ul class="hero-facts" id="hero-facts"><!-- rendered --></ul>
+        <a class="hero-scroll" href="/work" data-page="work"><span data-i18n="heroScroll">SEE ALL THE WORK</span> →</a>
       </div>
 
       <div class="bench-wrap">
+        <p class="bench-title" data-i18n="benchTitle">Eight things on the table.</p>
         <div class="bench" id="bench" aria-label="Workbench — things I have made">
+          <svg class="bench-thread" id="bench-thread" aria-hidden="true"><line x1="0" y1="0" x2="0" y2="0"/></svg>
           <ul class="bench-items" id="bench-items"><!-- rendered --></ul>
+          <div class="bench-note" id="bench-note" role="status" aria-live="polite" hidden></div>
         </div>
-        <p class="bench-hint" data-i18n="heroHint">DRAG THE OBJECTS · CLICK TO OPEN</p>
+        <div class="bench-bar">
+          <p class="bench-hint" id="bench-hint" data-i18n="benchHint">DRAG TWO TOGETHER TO SEE WHAT THEY SHARE</p>
+          <p class="bench-score" id="bench-score"><!-- rendered --></p>
+        </div>
       </div>
-
-      <a class="hero-scroll" href="/work" data-page="work"><span data-i18n="heroScroll">SEE ALL THE WORK</span> →</a>
     </section>
 
     <!-- ============ CURRENTLY EXPLORING ============ -->

@@ -1,8 +1,15 @@
 /* ------------------------------------------------------------------
-   yiyibuilds.dev — content model
+   yiyi-builds.dev — content model
    Every human-readable string is {en, zh}. Product names stay as-is.
-   Factual claims are compressed from yi-portfolio-site (Practice Atlas)
-   node data. Do not add claims that are not already true there.
+
+   The zh is WRITTEN, not translated. It is allowed to be shorter,
+   blunter, and differently structured than the en — if a zh string
+   reads like a rendering of the English sentence next to it, it is
+   wrong. Two habits to keep out: the em-dash clause (—— …), and
+   abstract nouns where a verb would do.
+
+   Factual claims are compressed from atlas/index.html node data.
+   Do not add claims that are not already true there.
 ------------------------------------------------------------------ */
 window.YI = {
 
@@ -17,14 +24,21 @@ window.YI = {
       navAbout: "About",
       skip: "Skip to the content",
 
-      heroKicker: "HI, I'M YI \u2726",
+      heroKicker: "HI, I'M YI ✦",
       heroLine1: "I build things",
       heroLine2: "to understand how",
       heroLine3: "people",
       heroMark: "learn.",
-      heroSub: "Products, experiments, and systems for learning with AI. Pick something up.",
-      heroHint: "DRAG THE OBJECTS \u00b7 CLICK TO OPEN",
+      heroSub: "Nine years of production ML at a tech company, and a doctorate in education. I am putting the two together: making learning science something an AI system can actually run.",
       heroScroll: "SEE ALL THE WORK",
+
+      benchTitle: "Eight things on the table.",
+      benchHint: "DRAG TWO TOGETHER TO SEE WHAT THEY SHARE",
+      benchHintTouch: "TAP ANYTHING TO OPEN IT",
+      benchFound: "THROUGH-LINES",
+      benchAll: "That is all four. They were one question the whole time.",
+      benchLineEyebrow: "SAME THROUGH-LINE",
+      labelLines: "IT SITS ON THESE LINES",
 
       threadsEyebrow: "CURRENTLY EXPLORING",
       threadsTitle: "The questions on my desk.",
@@ -33,13 +47,13 @@ window.YI = {
       doorsEyebrow: "THREE DOORS",
       doorsTitle: "Same work, three ways in.",
       doorWorkTitle: "Work",
-      doorWorkCopy: "The builds themselves \u2014 what I was trying to figure out, what I made, what it taught me.",
+      doorWorkCopy: "The builds themselves — what I was trying to figure out, what I made, what it taught me.",
       doorWorkCta: "See the builds",
       doorAtlasTitle: "Practice Atlas",
-      doorAtlasCopy: "The same work as a map \u2014 how the questions, experiments, and systems connect.",
+      doorAtlasCopy: "The same work as a map — how the questions, experiments, and systems connect.",
       doorAtlasCta: "Enter the map",
       doorElsewhereTitle: "Elsewhere",
-      doorElsewhereCopy: "Where the thinking gets published \u2014 open source, writing, audio, and talks.",
+      doorElsewhereCopy: "Where the thinking gets published — open source, writing, audio, and talks.",
       doorElsewhereCta: "Follow the work",
 
       workEyebrow: "WORK",
@@ -67,20 +81,20 @@ window.YI = {
       footEabCopy: "An open-source stack for building pedagogical AI. Started by me, not only mine.",
       footEabCta: "Open the stack",
       footNavLabel: "GO TO",
-      footNote: "Question \u2192 experiment \u2192 artifact \u2192 learning",
+      footNote: "Question → experiment → artifact → learning",
 
       aboutEyebrow: "ABOUT YI WANG",
       aboutTitle: "Product builder.<br>Human learning,<br>all the way down.",
-      aboutP1: "I turn abstract questions into things people can play with, inspect, and use \u2014 across learning science, AI systems, product design, and interfaces.",
-      aboutP2: "I have built at 0\u21921, 1\u2192100, and 100\u219210B+ scale. Now I am working on how learning science can become part of the systems we build with AI.",
+      aboutP1: "I turn abstract questions into things people can play with, inspect, and use — across learning science, AI systems, product design, and interfaces.",
+      aboutP2: "I have built at 0→1, 1→100, and 100→10B+ scale. Now I am working on how learning science can become part of the systems we build with AI.",
 
-      close: "CLOSE \u00d7",
-      back: "BACK \u00d7",
+      close: "CLOSE ×",
+      back: "BACK ×",
       openObject: "OPEN +",
       labelFriction: "The friction",
       labelBuilt: "What I built",
       labelLearned: "What I learned",
-      labelThread: "OPEN THREAD \u2197",
+      labelThread: "OPEN THREAD ↗",
       permalink: "Link to this build",
       stateLive: "LIVE",
       statePreview: "PREVIEW",
@@ -89,93 +103,149 @@ window.YI = {
       stateNotpublic: "NOT PUBLIC YET",
       viewSource: "View source",
       soon: "LINK COMING SOON",
-      langLabel: "\u4e2d\u6587"
+      langLabel: "中文"
     },
 
     zh: {
-      brandSub: "\u4e2a\u4eba\u5de5\u4f5c\u5ba4",
-      benchKind: "\u5b9e\u9a8c",
-      navWork: "\u4f5c\u54c1",
-      navAtlas: "\u56fe\u8c31",
-      navElsewhere: "\u5728\u522b\u5904",
-      navAbout: "\u5173\u4e8e",
-      skip: "\u8df3\u5230\u6b63\u6587",
+      brandSub: "个人工作室",
+      benchKind: "实验",
+      navWork: "作品",
+      navAtlas: "图谱",
+      navElsewhere: "在别处",
+      navAbout: "关于",
+      skip: "跳到正文",
 
-      heroKicker: "\u4f60\u597d\uff0c\u6211\u662f Yi \u2726",
-      heroLine1: "\u6211\u505a\u4e1c\u897f\uff0c",
-      heroLine2: "\u662f\u4e3a\u4e86\u7406\u89e3",
-      heroLine3: "\u4eba\u5982\u4f55",
-      heroMark: "\u5b66\u4e60\u3002",
-      heroSub: "\u5173\u4e8e AI \u4e0e\u5b66\u4e60\u7684\u4ea7\u54c1\u3001\u5b9e\u9a8c\u548c\u7cfb\u7edf\u3002\u968f\u4fbf\u62ff\u8d77\u4e00\u4e2a\u770b\u770b\u3002",
-      heroHint: "\u62d6\u52a8\u8fd9\u4e9b\u7269\u4ef6 \u00b7 \u70b9\u51fb\u5c55\u5f00",
-      heroScroll: "\u770b\u5168\u90e8\u4f5c\u54c1",
+      heroKicker: "你好，我是 Yi ✦",
+      heroLine1: "我做东西，",
+      heroLine2: "是为了搞清楚",
+      heroLine3: "人是怎么",
+      heroMark: "学会的。",
+      heroSub: "在科技公司做了九年生产环境的机器学习，也读完了教育学博士。现在想解决的问题是：怎么让学习科学真的能写进 AI 系统里，而不是停在论文里。",
+      heroScroll: "看全部作品",
 
-      threadsEyebrow: "\u6b63\u5728\u63a2\u7d22",
-      threadsTitle: "\u684c\u4e0a\u8fd8\u6ca1\u6536\u8d77\u6765\u7684\u95ee\u9898\u3002",
-      threadsNote: "\u4e0d\u662f\u7ed3\u8bba\u3002\u662f\u6211\u6b64\u523b\u6b63\u5728\u62c9\u7684\u51e0\u6839\u7ebf\u5934\u3002",
+      benchTitle: "桌上摊着八样东西。",
+      benchHint: "把两个拖到一起，看它们共享什么",
+      benchHintTouch: "点一下打开",
+      benchFound: "共同的线",
+      benchAll: "四条都找到了。其实从头到尾就是同一个问题。",
+      benchLineEyebrow: "同一条线",
+      labelLines: "它在这几条线上",
 
-      doorsEyebrow: "\u4e09\u6249\u95e8",
-      doorsTitle: "\u540c\u4e00\u6279\u5de5\u4f5c\uff0c\u4e09\u79cd\u8fdb\u53bb\u7684\u65b9\u5f0f\u3002",
-      doorWorkTitle: "\u4f5c\u54c1",
-      doorWorkCopy: "\u4f5c\u54c1\u672c\u8eab \u2014\u2014 \u6211\u5f53\u65f6\u60f3\u5f04\u660e\u767d\u4ec0\u4e48\u3001\u505a\u4e86\u4ec0\u4e48\u3001\u5b83\u6559\u4f1a\u4e86\u6211\u4ec0\u4e48\u3002",
-      doorWorkCta: "\u770b\u8fd9\u4e9b\u4f5c\u54c1",
-      doorAtlasTitle: "\u5b9e\u8df5\u56fe\u8c31",
-      doorAtlasCopy: "\u540c\u6837\u7684\u5de5\u4f5c\uff0c\u6362\u6210\u4e00\u5f20\u5730\u56fe \u2014\u2014 \u95ee\u9898\u3001\u5b9e\u9a8c\u4e0e\u7cfb\u7edf\u4e4b\u95f4\u5982\u4f55\u76f8\u8fde\u3002",
-      doorAtlasCta: "\u8fdb\u5165\u5730\u56fe",
-      doorElsewhereTitle: "\u5728\u522b\u5904",
-      doorElsewhereCopy: "\u601d\u8003\u88ab\u53d1\u5e03\u51fa\u53bb\u7684\u5730\u65b9 \u2014\u2014 \u5f00\u6e90\u3001\u5199\u4f5c\u3001\u97f3\u9891\u4e0e\u8bb2\u5ea7\u3002",
-      doorElsewhereCta: "\u8ddf\u7740\u770b\u4e0b\u53bb",
+      threadsEyebrow: "正在探索",
+      threadsTitle: "还摊在桌上的问题。",
+      threadsNote: "这些不是结论，是我现在正在拽的几根线头。",
 
-      workEyebrow: "\u4f5c\u54c1",
-      workTitle: "\u6bcf\u4e00\u4e2a\u90fd\u59cb\u4e8e\u4e00\u4e2a\u95ee\u9898\u3002",
-      workNote: "\u4e0d\u662f\u529f\u80fd\u6e05\u5355\u3002\u662f\u6211\u5f53\u65f6\u60f3\u5f04\u660e\u767d\u4ec0\u4e48\u3001\u505a\u4e86\u4ec0\u4e48\u3001\u4ee5\u53ca\u5b83\u6559\u4f1a\u4e86\u6211\u4ec0\u4e48\u3002",
+      doorsEyebrow: "三个入口",
+      doorsTitle: "同样的东西，三种进法。",
+      doorWorkTitle: "作品",
+      doorWorkCopy: "作品本身。当时想搞清楚什么，做了什么，最后学到了什么。",
+      doorWorkCta: "去看作品",
+      doorAtlasTitle: "实践图谱",
+      doorAtlasCopy: "同样的东西换成一张图，看问题、实验和系统之间怎么连起来。",
+      doorAtlasCta: "打开图谱",
+      doorElsewhereTitle: "在别处",
+      doorElsewhereCopy: "这些想法发出去的地方：开源、写作、播客、讲座。",
+      doorElsewhereCta: "去关注",
 
-      smallEyebrow: "\u505a\u8fc7\u7684\u5c0f\u4e1c\u897f",
-      smallTitle: "\u4e3a\u4e86\u770b\u6e05\u4e00\u4e2a\u95ee\u9898\u800c\u505a\u3002",
-      smallNote: "\u4e0d\u662f\u4ea7\u54c1\u3002\u53ea\u662f\u56e0\u4e3a\u60f3\u770b\u89c1\u67d0\u6837\u4e1c\u897f\uff0c\u6240\u4ee5\u5f88\u5feb\u505a\u4e86\u51fa\u6765\u3002",
+      workEyebrow: "作品",
+      workTitle: "每一个都是从一个问题开始的。",
+      workNote: "这里不列功能。只讲当时想搞清楚什么，做了什么，最后学到了什么。",
 
-      systemsEyebrow: "\u7cfb\u7edf",
-      systemsTitle: "\u522b\u4eba\u4e5f\u80fd\u7528\u7684\u90a3\u90e8\u5206\u3002",
-      systemsNote: "\u5f53\u67d0\u6837\u4e1c\u897f\u88ab\u8bc1\u660e\u53ef\u4ee5\u590d\u7528\uff0c\u5b83\u5c31\u4e0d\u518d\u5c5e\u4e8e\u6211\uff0c\u800c\u662f\u8fdb\u5165\u5f00\u6e90\u3002",
+      smallEyebrow: "做过的小东西",
+      smallTitle: "只是为了看清一个问题。",
+      smallNote: "不是产品。就是想看看某个东西到底长什么样，很快做出来的。",
 
-      elsewhereEyebrow: "\u5728\u522b\u5904",
-      elsewhereTitle: "\u540c\u4e00\u79cd\u597d\u5947\uff0c\u4e0d\u540c\u7684\u95e8\u3002",
-      elsewhereNote: "\u5de5\u4f5c\u4e0d\u4f1a\u505c\u5728\u4ed3\u5e93\u91cc\u3002\u8fd9\u91cc\u662f\u5b83\u88ab\u53d1\u5e03\u3001\u88ab\u4e89\u8bba\u3001\u5e76\u88ab\u4f1a\u53cd\u9a73\u7684\u4eba\u68c0\u9a8c\u7684\u5730\u65b9\u3002",
-      channelsEyebrow: "\u6e20\u9053",
-      talksEyebrow: "\u8bb2\u5ea7\u4e0e\u6559\u5b66",
-      talksTitle: "\u5728\u4eba\u9762\u524d\u88ab\u68c0\u9a8c\u8fc7\u3002",
-      talksNote: "\u628a\u6559\u5b66\u5f53\u4f5c\u4e00\u79cd\u65b9\u6cd5\uff0c\u5728\u4f1a\u53cd\u9a73\u6211\u7684\u4eba\u9762\u524d\u68c0\u9a8c\u8fd9\u5957\u5b9e\u8df5\u3002",
+      systemsEyebrow: "系统",
+      systemsTitle: "别人也能拿去用的那部分。",
+      systemsNote: "一样东西如果别人也能用，我就把它开源出去。",
 
-      footEabEyebrow: "\u5f00\u6e90\u7684\u90a3\u90e8\u5206",
+      elsewhereEyebrow: "在别处",
+      elsewhereTitle: "同样的好奇心，换几个地方讲。",
+      elsewhereNote: "东西做完了不能只躺在仓库里。这些是它被发出去、被人挑毛病、被真正检验的地方。",
+      channelsEyebrow: "渠道",
+      talksEyebrow: "讲座与教学",
+      talksTitle: "站到人面前讲过。",
+      talksNote: "讲课是我检验这套做法的方式：台下坐的人会当场反驳。",
+
+      footEabEyebrow: "开源的那部分",
       footEabTitle: "Edu AI Builders",
-      footEabCopy: "\u4e00\u5957\u5f00\u6e90\u7684\u6559\u5b66\u578b AI \u6784\u5efa\u6808\u3002\u7531\u6211\u53d1\u8d77\uff0c\u4f46\u4e0d\u53ea\u5c5e\u4e8e\u6211\u3002",
-      footEabCta: "\u6253\u5f00\u8fd9\u5957\u6808",
-      footNavLabel: "\u53bb\u54ea\u91cc",
-      footNote: "\u95ee\u9898 \u2192 \u5b9e\u9a8c \u2192 \u4f5c\u54c1 \u2192 \u5b66\u5230\u7684\u4e1c\u897f",
+      footEabCopy: "一套开源的教学型 AI 工具栈。我起的头，但不是我一个人的。",
+      footEabCta: "去 GitHub 看",
+      footNavLabel: "去哪里",
+      footNote: "问题 → 实验 → 作品 → 学到的东西",
 
-      aboutEyebrow: "\u5173\u4e8e Yi Wang",
-      aboutTitle: "\u4ea7\u54c1\u6784\u5efa\u8005\u3002<br>\u5173\u4e8e\u4eba\u5982\u4f55\u5b66\u4e60\uff0c<br>\u4e00\u8def\u505a\u5230\u5e95\u3002",
-      aboutP1: "\u6211\u628a\u62bd\u8c61\u7684\u95ee\u9898\u53d8\u6210\u4eba\u4eec\u53ef\u4ee5\u73a9\u3001\u53ef\u4ee5\u68c0\u89c6\u3001\u53ef\u4ee5\u771f\u6b63\u4f7f\u7528\u7684\u4e1c\u897f \u2014\u2014 \u6a2a\u8de8\u5b66\u4e60\u79d1\u5b66\u3001AI \u7cfb\u7edf\u3001\u4ea7\u54c1\u8bbe\u8ba1\u4e0e\u4ea4\u4e92\u754c\u9762\u3002",
-      aboutP2: "\u6211\u5728 0\u21921\u30011\u2192100 \u548c 100\u219210B+ \u7684\u5c3a\u5ea6\u4e0a\u90fd\u6784\u5efa\u8fc7\u3002\u73b0\u5728\u6211\u5728\u505a\u7684\uff0c\u662f\u8ba9\u5b66\u4e60\u79d1\u5b66\u771f\u6b63\u8fdb\u5165\u6211\u4eec\u7528 AI \u6784\u5efa\u7684\u7cfb\u7edf\u91cc\u3002",
+      aboutEyebrow: "关于 Yi Wang",
+      aboutTitle: "做产品的人。<br>只认真做一件事：<br>人是怎么学会的。",
+      aboutP1: "我的工作是把抽象的问题做成能上手玩、能看清内部、也能真的拿来用的东西。学习科学、AI 系统、产品设计、交互界面，这几件事我都做。",
+      aboutP2: "0→1、1→100、100→100 亿+，这三种尺度我都做过。现在想解决的问题是：让学习科学真的能写进我们用 AI 做的系统里。",
 
-      close: "\u5173\u95ed \u00d7",
-      back: "\u8fd4\u56de \u00d7",
-      openObject: "\u5c55\u5f00 +",
-      labelFriction: "\u963b\u529b\u5728\u54ea",
-      labelBuilt: "\u6211\u505a\u4e86\u4ec0\u4e48",
-      labelLearned: "\u5b83\u6559\u4f1a\u6211\u7684",
-      labelThread: "\u6253\u5f00\u8fd9\u6839\u7ebf \u2197",
-      permalink: "\u590d\u5236\u8fd9\u4e2a\u4f5c\u54c1\u7684\u94fe\u63a5",
-      stateLive: "\u5df2\u4e0a\u7ebf",
-      statePreview: "\u9884\u89c8\u7248",
-      stateSource: "\u6e90\u7801",
-      stateBuilding: "\u5f00\u53d1\u4e2d",
-      stateNotpublic: "\u5c1a\u672a\u516c\u5f00",
-      viewSource: "\u67e5\u770b\u6e90\u7801",
-      soon: "\u94fe\u63a5\u7a0d\u540e\u8865\u4e0a",
+      close: "关闭 ×",
+      back: "返回 ×",
+      openObject: "展开 +",
+      labelFriction: "卡在哪里",
+      labelBuilt: "我做了什么",
+      labelLearned: "学到了什么",
+      labelThread: "展开 ↗",
+      permalink: "复制这个作品的链接",
+      stateLive: "已上线",
+      statePreview: "预览版",
+      stateSource: "源码",
+      stateBuilding: "开发中",
+      stateNotpublic: "还没公开",
+      viewSource: "看源码",
+      soon: "链接稍后补上",
       langLabel: "EN"
     }
   },
+
+  /* ---------- the three facts under the hero, from the Atlas 'me' node ---------- */
+  facts: [
+    { en: "EdD · Johns Hopkins", zh: "JHU 教育学博士" },
+    { en: "Production ML · 10B+ events/day", zh: "生产环境 ML · 100 亿+ 事件/天" },
+    { en: "30+ independent experiments", zh: "30+ 个独立实验" }
+  ],
+
+  /* ---------- through-lines ------------------------------------------
+     What the workbench is for. Drag two objects together and the line
+     they share surfaces for a moment, then fades. This is deliberately
+     NOT the Atlas: transient, two at a time, discovered rather than
+     displayed. Every line is traceable to copy already written below.
+     Members are ids drawn from builds + smallThings.
+  ------------------------------------------------------------------- */
+  lines: [
+    {
+      id: "confirm", tone: "moss", members: ["verso", "omniverse", "coach"],
+      label: { en: "AI proposes. A person confirms.", zh: "AI 提议，人点头才算数" },
+      note: {
+        en: "Nothing actually changes until someone with judgment says yes. In all three, the preview step is not a safety feature bolted on — it is the product.",
+        zh: "在有判断力的人点头之前，什么都不会真的改。这三个里面，那个预览步骤都不是后加的保险，它本身就是产品。"
+      }
+    },
+    {
+      id: "artifact", tone: "peach", members: ["tako", "omniverse", "paper-intervention"],
+      label: { en: "Thinking has to leave the chat window.", zh: "想法得从聊天框里走出来" },
+      note: {
+        en: "A conversation is not a deliverable. Each of these turns thinking into an object you can edit, hand to someone else, and come back to next week.",
+        zh: "对话不是交付物。这几个做的是同一件事：把思考变成一个能改、能交给别人、下周还能翻回来的东西。"
+      }
+    },
+    {
+      id: "handle", tone: "butter", members: ["sensei", "history-timeline", "pedagogy-map"],
+      label: { en: "Material you can get your hands on.", zh: "让材料变成能上手的东西" },
+      note: {
+        en: "Video, time, teaching methods. Normally you sit and receive all three. Each of these takes one and makes it something a learner can move.",
+        zh: "影片、时间、教学法，平常都是你坐着接收的东西。这几个各自挑了一样，把它变成学习者能动手拨的东西。"
+      }
+    },
+    {
+      id: "method", tone: "lilac", members: ["coach", "tako", "pedagogy-map"],
+      label: { en: "The method is the reusable part.", zh: "能复用的是方法，不是答案" },
+      note: {
+        en: "The advice, the answer, the one good session — none of it travels. What travels is the method underneath, once it is written down in a form a system can run.",
+        zh: "那句建议、那个答案、那一次很好的会谈，都带不走。真正能带走的是底下那套方法，前提是它被写成系统跑得动的样子。"
+      }
+    }
+  ],
 
   /* ---------- builds: the showcase ---------- */
   builds: [
@@ -184,21 +254,21 @@ window.YI = {
       kind: { en: "DEEP WRITING", zh: "深度写作" },
       question: {
         en: "How can AI support deep writing without taking authorship away?",
-        zh: "AI 如何支持深度写作，又不把作者身份拿走？"
+        zh: "AI 能帮你把东西写深，又不让这篇变成它写的吗？"
       },
       friction: {
         en: "Most writing assistants replace the sentence and move on. The author loses the thread of their own argument, and there is no way to see what changed or why.",
-        zh: "大多数写作助手直接替你把句子换掉就结束了。作者因此丢失了自己论证的线索，也没有办法看清到底改了什么、为什么改。"
+        zh: "大部分写作助手直接把你的句子换掉就结束了。你会丢掉自己论证的那根线，也看不出它到底改了什么、为什么这么改。"
       },
       built: {
         en: "A writing workspace that keeps context around the article, its structure, and past decisions. Article Map, Thinking Graph, history and search sit alongside the draft; brainstorming works by text or voice; every AI edit — full document or selection — is previewed and confirmed by the author.",
-        zh: "一个写作工作空间，持续保有文章本身、它的结构以及过往决定的上下文。Article Map、Thinking Graph、历史与检索就在草稿旁边；可以用文字或语音展开构思；每一次 AI 修改 —— 无论全文还是选段 —— 都必须先预览，再由作者确认。"
+        zh: "一个写作工作台。文章本身、它的结构、你之前做过的判断，都一直留在旁边。Article Map、Thinking Graph、历史记录和检索就贴着草稿放；构思可以打字，也可以直接说。AI 每一次改动，不管是全文还是选中的一段，都要先给你看预览，你确认了才算数。"
       },
       learned: {
         en: "Authorship survives when change is visible and reversible. Bounded context plus a preview step turns out to matter more than a better generation.",
-        zh: "只要改动是可见且可撤回的，作者身份就不会被夺走。有边界的上下文加上一个预览步骤，比更强的生成能力更重要。"
+        zh: "只要改动看得见、能撤回，这篇东西就还是你的。把上下文划出边界，再加一个预览步骤，比把生成能力做得更强更管用。"
       },
-      tags: [{ en: "writing", zh: "写作" }, { en: "article memory", zh: "文章记忆" }, { en: "authorship", zh: "作者身份" }],
+      tags: [{ en: "writing", zh: "写作" }, { en: "article memory", zh: "文章记忆" }, { en: "authorship", zh: "作者是谁" }],
       links: [{ label: { en: "Open Verso", zh: "打开 Verso" }, href: "https://www.writewithverso.com/dashboard", state: "live" }]
     },
 
@@ -207,21 +277,21 @@ window.YI = {
       kind: { en: "REFLECTIVE COACHING", zh: "反思型教练" },
       question: {
         en: "How can AI support reflection without replacing a coach's judgment?",
-        zh: "AI 如何支持反思，又不取代教练本人的判断？"
+        zh: "AI 能帮人做反思，又不越过教练自己的判断吗？"
       },
       friction: {
         en: "Coaching happens in the hour-long session. The other six days — where the plan is actually kept or dropped — the coach is not there and the method disappears with them.",
-        zh: "教练发生在那一小时的会谈里。而真正决定计划被坚持还是被放弃的其余六天，教练不在场，方法也随之消失。"
+        zh: "教练只在那一小时里。剩下六天才是计划真正被坚持或者被扔掉的时候，可那时候教练不在，他那套方法也跟着不见了。"
       },
       built: {
         en: "A workspace in two halves — Coach Studio and Mentee Companion — carrying a coach's profile, teaching examples, and style forward through the week. A suggested plan becomes a confirmed commitment, then a reminder, then a reflection, with a connection code linking the two sides.",
-        zh: "一个分成两半的工作空间 —— Coach Studio 与 Mentee Companion —— 把教练的档案、教学示例与风格延续到整周。建议的计划先变成被确认的承诺，再变成提醒，最后变成反思；两端由一个连接码相连。"
+        zh: "工作台分成两半：Coach Studio 和 Mentee Companion。教练的档案、教学案例、说话的方式，被一路带进这一周。一个建议先变成学员确认过的承诺，再变成提醒，最后变成一次反思。两边靠一个连接码对上。"
       },
       learned: {
         en: "The reusable thing is not the advice, it is the method. Continuity between sessions does more for a person than a smarter answer inside one.",
-        zh: "可复用的不是建议，而是方法。会谈之间的连续性，对一个人的作用大过单次会谈里更聪明的回答。"
+        zh: "能复用的不是那句建议，是那套方法。会谈和会谈之间接得上，比单次会谈里答得更聪明有用得多。"
       },
-      tags: [{ en: "reflection", zh: "反思" }, { en: "continuity", zh: "连续性" }, { en: "human judgment", zh: "人的判断" }],
+      tags: [{ en: "reflection", zh: "反思" }, { en: "continuity", zh: "连续性" }, { en: "human judgment", zh: "人来判断" }],
       links: [{ label: { en: "Open Coach Presence", zh: "打开 Coach Presence" }, href: "https://coach-presence-rebuild.vercel.app/", state: "live" }]
     },
 
@@ -230,19 +300,19 @@ window.YI = {
       kind: { en: "RESEARCH SENSEMAKING", zh: "研究理解" },
       question: {
         en: "How can text, structure, and evidence stay connected?",
-        zh: "文本、结构与证据，如何保持彼此相连？"
+        zh: "文字、结构和证据，能不能一直对得上？"
       },
       friction: {
         en: "Research thinking splits in two: the prose lives in a document, the structure lives in a diagram, and the moment either changes they stop agreeing with each other.",
-        zh: "研究中的思考会一分为二：文字在文档里，结构在图里，只要任何一边一改，两者就不再一致了。"
+        zh: "做研究的时候思路会裂成两半：文字在文档里，结构在图里。任何一边一改，两边就对不上了。"
       },
       built: {
         en: "A research workspace where interviews, readings, and thinking exist as both article and graph in a 1×2 / 2×2 text-and-canvas layout. Text → graph and graph → text both work, each with an AI preview, and every node stays traceable back to its evidence. A Research Assistant handles summary, graph generation, and reflection.",
-        zh: "一个研究工作空间，访谈、阅读与思考同时以文章和图谱两种形态存在，采用 1×2 / 2×2 的文本 + 画布布局。文本 → 图谱与图谱 → 文本双向可用，各自都有 AI 预览，每个节点都可以追溯回它的证据。Research Assistant 负责摘要、图谱生成与反思。"
+        zh: "一个研究工作台。访谈、阅读和思考同时以文章和图谱两种形态存在，用 1×2 / 2×2 的文本加画布布局。文字生成图、图反过来改文字，两个方向都走得通，各自都有 AI 预览；每个节点都能翻回它的原始证据。Research Assistant 负责做摘要、生成图谱、整理反思。"
       },
       learned: {
         en: "Two representations of one idea only help if edits flow both ways. Otherwise the diagram quietly becomes a lie about the document.",
-        zh: "同一个想法的两种表征，只有在编辑可以双向流动时才有帮助。否则那张图就会悄悄变成对文档的谎言。"
+        zh: "一个想法的两种呈现，只有在改动能双向传过去时才有用。否则那张图迟早会变成对文档的谎言。"
       },
       tags: [{ en: "research", zh: "研究" }, { en: "text ↔ graph", zh: "文本 ↔ 图谱" }, { en: "evidence", zh: "证据" }],
       links: [{ label: { en: "Open Omniverse Studio", zh: "打开 Omniverse Studio" }, href: "https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio", state: "preview" }]
@@ -253,19 +323,19 @@ window.YI = {
       kind: { en: "ARTIFACT THINKING", zh: "作品化思考" },
       question: {
         en: "What happens when a conversation stops being ephemeral?",
-        zh: "当一场对话不再转瞬即逝，会发生什么？"
+        zh: "一场对话如果不再随手关掉，会发生什么？"
       },
       friction: {
         en: "A good teaching conversation with AI produces real reasoning — and then the window closes. Nothing can be revised, nothing can be handed to someone else, nothing comes back as data.",
-        zh: "和 AI 进行一场好的教学对话，会产生真实的推理 —— 然后窗口一关就没了。没有东西可以被修改，没有东西可以交给别人，也没有东西作为数据回流。"
+        zh: "和 AI 聊一次好的教学对话，中间是有真东西的。然后窗口一关，什么都没剩下：改不了，给不了别人，也回不来变成数据。"
       },
       built: {
         en: "A guided interface that turns dialogue into an editable artifact, and then into a shareable learning product that can collect real usage. Pedagogy becomes a reusable template across subjects, so the loop runs dialogue → artifact → edit → share → collect.",
-        zh: "一个引导式界面，把对话变成一个可编辑的作品，再变成可以分发、能收集真实使用数据的学习产品。教学法在这里成为可跨学科复用的模板，于是形成一个闭环：对话 → 作品 → 修改 → 分发 → 回收数据。"
+        zh: "一个引导式的界面，把对话变成一个能改的作品，再变成能发出去、能收回真实使用数据的学习产品。教学法在这里变成可以跨学科套用的模板，跑通一个闭环：对话 → 作品 → 修改 → 发出去 → 收数据。"
       },
       learned: {
         en: "AI becomes more useful when reasoning can leave the chat window and become an object people can inspect, revise, share, and keep working with.",
-        zh: "当推理能够离开聊天窗口，成为一个人们可以检视、修改、分发并继续加工的对象时，AI 才真正变得更有用。"
+        zh: "当推理能从聊天框里走出来，变成一个能看、能改、能传、能接着做下去的东西，AI 才真正开始有用。"
       },
       tags: [{ en: "guided dialogue", zh: "引导式对话" }, { en: "artifacts", zh: "作品" }, { en: "teaching templates", zh: "教学模板" }],
       links: [{ label: null, href: null, state: "notpublic" }]
@@ -276,22 +346,22 @@ window.YI = {
       kind: { en: "LANGUAGE LEARNING", zh: "语言学习" },
       question: {
         en: "How can authentic video become material a learner can actually work with?",
-        zh: "真实的影片，如何变成学习者真正能用来练习的材料？"
+        zh: "真实的影片，怎么才能变成学习者真的拿得动的材料？"
       },
       friction: {
         en: "Authentic video is the best language material there is, and the least usable. A learner has a question, and no way to get from that question to the thirty seconds of footage that answers it.",
-        zh: "真实影片是最好的语言材料，也是最难用的材料。学习者心里有一个问题，却没有办法从这个问题走到那真正回答它的三十秒画面。"
+        zh: "真实影片是最好的语言材料，也是最难用的。学习者心里有个问题，但没有一条路能从这个问题走到真正回答它的那三十秒。"
       },
       built: {
         en: "A tutor that starts from the learner's question, finds high-value clips, then uses the transcript, contextual explanation, a task, and cross-video recall to teach the expression. A global Sensei searches, locates subtitles, and remembers what has already been seen.",
-        zh: "一个从学习者的问题出发的导师：先找到高价值的片段，再用字幕、情境化解释、任务，以及跨影片的回忆来教会那个表达。全局的 Sensei 负责检索、定位字幕，并记住之前已经看过什么。"
+        zh: "一个从学习者的问题出发的导师。先找到值钱的片段，再用字幕、情境解释、一个任务，加上跨影片的回忆，把那个表达教会。全局的 Sensei 负责检索、定位字幕，也记得你之前看过什么。"
       },
       learned: {
         en: "Question first, content second. Retrieval across videos does more for retention than more explanation inside one.",
-        zh: "先有问题，再有内容。跨影片的提取练习对记忆的作用，超过在单支影片里讲得更多。"
+        zh: "先有问题，再有内容。跨影片的提取练习对记住这件事的帮助，比在一支影片里讲得更细要大。"
       },
       tags: [{ en: "context", zh: "情境" }, { en: "retrieval", zh: "提取练习" }, { en: "scaffolds", zh: "脚手架" }],
-      links: [{ label: { en: "View source", zh: "查看源码" }, href: "https://github.com/edu-ai-builders/youtube-sensei-learn-extension", state: "source" }]
+      links: [{ label: { en: "View source", zh: "看源码" }, href: "https://github.com/edu-ai-builders/youtube-sensei-learn-extension", state: "source" }]
     }
   ],
 
@@ -302,15 +372,15 @@ window.YI = {
       title: { en: "Pedagogy Map", zh: "教学法地图" },
       note: {
         en: "Make teaching methods visible next to each other, so they can be compared instead of recited.",
-        zh: "把教学方法并排放到可见的位置上，让它们可以被比较，而不只是被背诵。"
+        zh: "把各种教学方法并排摆出来，让它们能被比较，而不是被背下来。"
       }
     },
     {
       id: "paper-intervention", artifact: "pagesteps", tone: "moss",
-      title: { en: "Paper → Intervention", zh: "论文 → 教学介入" },
+      title: { en: "Paper → Intervention", zh: "论文 → 教学方案" },
       note: {
         en: "Take a research paper and come out the other side with an intervention someone could actually run.",
-        zh: "从一篇研究论文进去，另一端出来的是一个真的可以被执行的教学介入。"
+        zh: "一头进去是一篇研究论文，另一头出来是一个真能拿去执行的教学方案。"
       }
     },
     {
@@ -318,7 +388,7 @@ window.YI = {
       title: { en: "History Timeline", zh: "历史时间轴" },
       note: {
         en: "Make time something a learner can move through and manipulate, rather than a list of dates.",
-        zh: "让时间变成学习者可以穿行、可以拨动的东西，而不是一串日期。"
+        zh: "让时间变成能走进去、能拨动的东西，而不是一串年份。"
       },
       href: "https://github.com/ywEdAi/history_timeline_visualization"
     }
@@ -331,7 +401,7 @@ window.YI = {
       title: "EduOS Radar",
       note: {
         en: "A bilingual, human-readable directory of public education technology — what is worth opening, saving, adapting, or studying.",
-        zh: "一个双语的、给人读的公开教育科技目录 —— 什么值得打开、收藏、改造或研究。"
+        zh: "一个双语的、给人看的公开教育科技目录。什么值得打开，什么值得收藏，什么值得改造，什么值得研究。"
       },
       href: "https://eduos-github-radar.vercel.app", state: "live"
     },
@@ -340,7 +410,7 @@ window.YI = {
       title: "EduOS",
       note: {
         en: "A local-first AI environment built around access: capable workflows without VPNs, closed models, or expensive cloud infrastructure.",
-        zh: "一个以「可及性」为出发点的 local-first AI 环境：没有 VPN、闭源模型或昂贵云基础设施时，依然能用上有能力的工作流。"
+        zh: "一个 local-first 的 AI 环境，出发点是能不能用得上：没有 VPN、没有闭源模型、没有贵的云，也要跑得动像样的工作流。"
       },
       href: null, state: "building"
     },
@@ -349,7 +419,7 @@ window.YI = {
       title: "Praxis Loom",
       note: {
         en: "Decompose papers, repos, products, and practice into design knowledge and constraints — then recombine them into new product ideas.",
-        zh: "把论文、代码库、产品与实践拆解成设计知识与约束条件，再重新组合成新的产品想法。"
+        zh: "把论文、代码库、产品和实践拆成设计知识和约束条件，再重新拼成新的产品想法。"
       },
       href: null, state: "building"
     }
@@ -360,43 +430,43 @@ window.YI = {
     {
       id: "teaching", number: "01",
       short: { en: "Teaching AI<br>to teach", zh: "教 AI<br>怎么教" },
-      title: { en: "Answers are not the same thing as teaching.", zh: "给出答案，和教学，不是一回事。" },
+      title: { en: "Answers are not the same thing as teaching.", zh: "把答案给出来，和教会一个人，是两回事。" },
       copy: {
         en: "I am exploring what an AI system needs in order to notice difficulty, choose a scaffold, and help someone do the cognitive work — not merely produce more explanation.",
-        zh: "我在探索：一个 AI 系统需要具备什么，才能察觉困难、选择合适的脚手架，并帮助一个人真正完成认知上的工作 —— 而不只是产出更多解释。"
+        zh: "我在琢磨：一个 AI 系统要具备什么，才能看出对方卡在哪、挑一个合适的脚手架，然后帮他自己把那部分脑力活干完，而不是再讲一遍。"
       },
       questions: [
-        { en: "What evidence of understanding is available?", zh: "有哪些关于理解的证据是可获得的？" },
-        { en: "Which intervention is smallest but useful?", zh: "哪一个介入是最小但仍然有用的？" },
-        { en: "When should the system wait?", zh: "系统什么时候应该按住不动？" }
+        { en: "What evidence of understanding is available?", zh: "有哪些证据能看出他是不是真懂了？" },
+        { en: "Which intervention is smallest but useful?", zh: "最小但还有用的介入是哪一个？" },
+        { en: "When should the system wait?", zh: "系统什么时候应该忍住不动？" }
       ]
     },
     {
       id: "models", number: "02",
-      short: { en: "Executable<br>pedagogy", zh: "可执行的<br>教学法" },
-      title: { en: "Can a teaching idea become something a system can run?", zh: "一个教学想法，能不能变成系统可以运行的东西？" },
+      short: { en: "Executable<br>pedagogy", zh: "跑得起来的<br>教学法" },
+      title: { en: "Can a teaching idea become something a system can run?", zh: "一个教学想法，能不能变成系统真的跑得起来的东西？" },
       copy: {
         en: "Learning science often lives in papers and prose. I am interested in the representations that make a pedagogical model inspectable, configurable, and reusable inside a product.",
-        zh: "学习科学常常只存在于论文和文字里。我关心的是：什么样的表征，能让一个教学模型在产品里变得可检视、可配置、可复用。"
+        zh: "学习科学大多只活在论文和文字里。我关心的是：什么样的表达方式，能让一个教学模型在产品里变得看得见、调得动、也能被别人拿去用。"
       },
       questions: [
-        { en: "What must stay human-readable?", zh: "哪些部分必须保持人可读？" },
-        { en: "What becomes a template?", zh: "哪些部分应该变成模板？" },
-        { en: "How do we keep context without making the model rigid?", zh: "如何保有上下文，又不让模型变得僵硬？" }
+        { en: "What must stay human-readable?", zh: "哪些部分必须让人看得懂？" },
+        { en: "What becomes a template?", zh: "哪些部分应该做成模板？" },
+        { en: "How do we keep context without making the model rigid?", zh: "怎么保住上下文，又不让模型变死？" }
       ]
     },
     {
       id: "reliability", number: "03",
-      short: { en: "AI that knows<br>when to pause", zh: "知道何时<br>该停下的 AI" },
-      title: { en: "Powerful AI is useful only when people can trust it.", zh: "强大的 AI，只有在人能信任它时才是有用的。" },
+      short: { en: "AI that knows<br>when to pause", zh: "知道什么时候<br>该停手的 AI" },
+      title: { en: "Powerful AI is useful only when people can trust it.", zh: "AI 再强，人信不过就没用。" },
       copy: {
         en: "In high-judgment contexts, reliability is not just whether an answer is correct. It includes visibility, reversibility, boundaries, and leaving space for human judgment.",
-        zh: "在高判断力的场景里，可靠性不只是答案对不对。它还包含可见性、可撤回性、边界，以及为人的判断留出的空间。"
+        zh: "在需要人做判断的场景里，可靠不只是答案对不对。还要看：改了什么看不看得见、这一步能不能撤回、边界划在哪，以及有没有给人的判断留位置。"
       },
       questions: [
-        { en: "Can the user inspect what changed?", zh: "用户能不能看清到底改了什么？" },
-        { en: "Can they reverse the action?", zh: "他们能不能把这个动作撤回？" },
-        { en: "Does the system know when not to intervene?", zh: "系统知不知道什么时候不该介入？" }
+        { en: "Can the user inspect what changed?", zh: "用户看得清到底改了什么吗？" },
+        { en: "Can they reverse the action?", zh: "这一步能撤回吗？" },
+        { en: "Does the system know when not to intervene?", zh: "系统知道什么时候不该插手吗？" }
       ]
     }
   ],
@@ -413,7 +483,7 @@ window.YI = {
     {
       id: "xhs", size: "tall", signal: "~10K",
       channel: { en: "小红书 / VISUAL NOTES", zh: "小红书 / 图文笔记" },
-      label: { en: "AI × learning,<br>in Chinese.", zh: "用中文讲<br>AI 与学习。" },
+      label: { en: "AI × learning,<br>in Chinese.", zh: "用中文聊<br>AI 和学习" },
       meta: { en: "Read", zh: "去看看" },
       href: null
     },
@@ -427,15 +497,15 @@ window.YI = {
     {
       id: "podcast",
       channel: { en: "中文播客 / AUDIO", zh: "中文播客 / 音频" },
-      label: { en: "Conversations about<br>AI and learning", zh: "关于 AI 与学习<br>的对话" },
+      label: { en: "Conversations about<br>AI and learning", zh: "关于 AI 和学习<br>的对话" },
       meta: { en: "Listen", zh: "去听" },
       href: null
     },
     {
       id: "linkedin",
       channel: { en: "LINKEDIN / BACKGROUND", zh: "LINKEDIN / 履历" },
-      label: { en: "Work and conversation", zh: "工作与交流" },
-      meta: { en: "Connect", zh: "联系" },
+      label: { en: "Work and conversation", zh: "履历和联系方式" },
+      meta: { en: "Connect", zh: "加个联系" },
       href: "https://linkedin.com/in/thisisyiwang"
     }
   ],
@@ -444,18 +514,18 @@ window.YI = {
   talks: [
     {
       id: "universities",
-      venue: "Columbia \u00b7 Penn \u00b7 Johns Hopkins",
+      venue: "Columbia · Penn · Johns Hopkins",
       note: {
         en: "Invited talks on AI and learning, given to people who work on education for a living.",
-        zh: "\u5173\u4e8e AI \u4e0e\u5b66\u4e60\u7684\u53d7\u9080\u8bb2\u5ea7\uff0c\u542c\u4f17\u662f\u4ee5\u6559\u80b2\u4e3a\u4e1a\u7684\u4eba\u3002"
+        zh: "关于 AI 和学习的受邀讲座，台下坐的是靠教育吃饭的人。"
       }
     },
     {
       id: "emba",
-      venue: { en: "EMBA lecture", zh: "EMBA \u8bb2\u5ea7" },
+      venue: { en: "EMBA lecture", zh: "EMBA 讲座" },
       note: {
         en: "The same practice put in front of operators, where the first question is always what it costs and whether it holds.",
-        zh: "\u540c\u4e00\u5957\u5b9e\u8df5\u653e\u5230\u7ecf\u8425\u8005\u9762\u524d\uff0c\u90a3\u91cc\u7684\u7b2c\u4e00\u4e2a\u95ee\u9898\u6c38\u8fdc\u662f\uff1a\u5b83\u7684\u4ee3\u4ef7\u662f\u4ec0\u4e48\uff0c\u4ee5\u53ca\u5b83\u7ad9\u4e0d\u7ad9\u5f97\u4f4f\u3002"
+        zh: "同一套东西放到经营者面前。那里第一个问题永远是：要花多少代价，以及它到底站不站得住。"
       }
     }
   ],

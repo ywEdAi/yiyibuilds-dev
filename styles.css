@@ -1,5 +1,5 @@
 /* ==================================================================
-   yiyibuilds.dev — Yi Builds
+   yiyi-builds.dev — Yi Builds
    Paper family shared with the Practice Atlas; bolder display type,
    looser spacing. Showcase first, one tactile interaction (the bench).
    ================================================================== */
@@ -51,7 +51,7 @@ a{color:inherit;text-decoration:none}
 
 h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.035em;line-height:.98;margin:0;
   font-variation-settings:"SOFT" 20,"WONK" 1}
-:root[lang="en"] .hero h1 mark{margin-left:.3em}
+:root[lang="en"] .hero h1 mark{margin-left:.22em}
 mark{background:none;color:var(--coral-ink);
   background-image:linear-gradient(transparent 62%,var(--butter-wash) 62%,var(--butter) 96%,transparent 96%);
   padding:0 .06em}
@@ -80,41 +80,106 @@ mark{background:none;color:var(--coral-ink);
 .lang-toggle{min-width:56px;text-align:center}
 .atlas-link{background:var(--paper-2)}
 
-/* ---------------- 01 hero + workbench ---------------- */
-.hero{position:relative;padding:clamp(48px,8vw,104px) var(--gut) clamp(30px,5vw,56px)}
-.hero-copy{max-width:min(1180px,100%)}
-.hero h1{margin:20px 0 0;font-size:clamp(48px,8.6vw,126px);letter-spacing:-.052em}
-.hero-sub{max-width:44ch;margin:26px 0 0;font-size:clamp(16px,1.7vw,20px);color:var(--ink-2)}
+/* ---------------- 01 hero + workbench ----------------
+   Two columns: who is talking on the left, what they made on the
+   right. Below 1060px it stacks, copy first. */
+.hero{position:relative;display:grid;gap:clamp(30px,4vw,60px);grid-template-columns:minmax(0,1fr);
+  padding:clamp(38px,5.6vw,84px) var(--gut) clamp(30px,5vw,56px)}
+@media (min-width:1060px){
+  .hero{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(36px,4.4vw,80px)}
+}
+.hero-copy{max-width:640px;min-width:0}
+.hero-id{display:flex;align-items:center;gap:14px}
+.hero-avatar{flex:none;width:clamp(62px,6.4vw,92px);height:clamp(62px,6.4vw,92px);border-radius:50%;
+  object-fit:cover;background:var(--butter-wash);border:1px solid var(--hair);box-shadow:var(--lift-sm)}
+.hero h1{margin:22px 0 0;font-size:clamp(38px,4.9vw,72px);letter-spacing:-.05em}
+.hero-sub{max-width:46ch;margin:22px 0 0;font-size:clamp(15.5px,1.35vw,18px);color:var(--ink-2)}
+.hero-facts{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:22px 0 0;padding:0}
+.hero-facts li{padding:7px 12px;border:1px solid var(--hair);border-radius:999px;background:#fffefb;
+  font:500 10px/1.3 var(--mono);letter-spacing:.07em;color:var(--ink-2)}
+.hero-scroll{display:inline-flex;align-items:center;gap:9px;margin-top:clamp(24px,3vw,38px);
+  font:500 10.5px/1 var(--mono);letter-spacing:.16em;color:var(--ink-2)}
+.hero-scroll:hover{color:var(--ink)}
 
-.bench-wrap{margin-top:clamp(34px,5vw,58px)}
-.bench{position:relative;height:clamp(300px,42vw,430px);border:1px solid var(--hair);border-radius:18px;
+/* ---- the table ---- */
+.bench-wrap{min-width:0}
+.bench-title{margin:0 0 12px;font-family:var(--display);font-weight:600;font-variation-settings:"SOFT" 20,"WONK" 1;
+  font-size:clamp(19px,1.9vw,26px);line-height:1.1;letter-spacing:-.034em}
+.bench{position:relative;height:clamp(340px,38vw,520px);border:1px solid var(--hair);border-radius:18px;
   background:
     linear-gradient(180deg,rgba(255,255,255,.7),rgba(244,239,223,.5)),
     repeating-linear-gradient(90deg,rgba(25,26,24,.035) 0 1px,transparent 1px 46px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--lift-sm);overflow:hidden;touch-action:pan-y}
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--lift-sm);overflow:hidden;touch-action:pan-y;
+  /* a drag across two cards must move a card, not select their titles */
+  -webkit-user-select:none;user-select:none}
 .bench::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;
   background:linear-gradient(transparent,rgba(217,207,184,.35));pointer-events:none}
 .bench-items{list-style:none;margin:0;padding:0;position:absolute;inset:0}
-.bench-items li{position:absolute}
+.bench-items li{position:absolute;transition:opacity .22s}
 
-.obj{display:flex;flex-direction:column;gap:9px;width:var(--w,150px);padding:13px 14px 12px;
+/* the line drawn between two objects that share something. It is
+   only ever up for a few seconds — the persistent map is /atlas. */
+.bench-thread{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;
+  opacity:0;transition:opacity .3s}
+.bench-thread.on{opacity:1}
+.bench-thread line{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:4 5}
+/* only while it is actually up — an always-running animation keeps the
+   whole page from ever going idle */
+.bench-thread.on line{animation:crawl 9s linear infinite}
+@keyframes crawl{to{stroke-dashoffset:-90}}
+
+.obj{display:flex;flex-direction:column;gap:7px;width:var(--w,124px);padding:10px 11px 12px;
   border:1px solid var(--hair);border-radius:12px;background:#fffefb;text-align:left;
-  transform:rotate(var(--tilt,0deg));box-shadow:var(--lift-sm);
+  transform:rotate(calc(var(--tilt,0deg) + var(--lean,0deg)));box-shadow:var(--lift-sm);
   transition:box-shadow .2s,border-color .2s,transform .2s;touch-action:none;cursor:grab}
-.obj:hover{border-color:var(--tone-ink);box-shadow:var(--lift);transform:rotate(var(--tilt,0deg)) translateY(-3px)}
+.obj:hover{border-color:var(--tone-ink);box-shadow:var(--lift);
+  transform:rotate(var(--tilt,0deg)) translateY(-3px)}
 .obj:active{cursor:grabbing}
-.bench-items li.is-dragging{z-index:20}
-.bench-items li.is-dragging .obj{box-shadow:0 26px 50px -20px rgba(46,42,31,.55);transform:rotate(0deg) scale(1.03)}
-.obj-art{display:block;height:var(--h,62px);border-radius:7px;background:var(--tone-wash);overflow:hidden}
+.obj-art{display:block;height:var(--h,50px);border-radius:7px;background:var(--tone-wash);overflow:hidden}
 .obj-art svg{display:block;width:100%;height:100%}
-.obj-kind{font:500 8px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--tone-ink)}
-.obj-title{font-family:var(--display);font-weight:600;font-size:16px;line-height:1.05;letter-spacing:-.03em}
-.obj-open{font:500 8px/1 var(--mono);letter-spacing:.14em;color:var(--faint)}
+.obj-kind{font:500 7.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tone-ink)}
+.obj-title{font-family:var(--display);font-weight:600;font-size:14px;line-height:1.12;letter-spacing:-.03em}
 
-.bench-hint{margin:13px 0 0;font:500 9.5px/1 var(--mono);letter-spacing:.17em;color:var(--faint)}
-.hero-scroll{display:inline-flex;align-items:center;gap:9px;margin-top:clamp(28px,4vw,46px);
-  font:500 10.5px/1 var(--mono);letter-spacing:.16em;color:var(--ink-2)}
-.hero-scroll:hover{color:var(--ink)}
+/* ---- states while you are holding something ---- */
+.bench-items li.is-dim{opacity:.26}
+.bench-items li.is-kin .obj{border-color:var(--tone-ink);box-shadow:0 0 0 3px var(--tone-wash),var(--lift-sm)}
+.bench-items li.is-over .obj{border-color:var(--tone-ink);
+  box-shadow:0 0 0 6px var(--tone-wash),var(--lift);transform:rotate(0deg) scale(1.05)}
+.bench-items li.is-dragging{z-index:20}
+.bench-items li.is-dragging .obj{transform:rotate(var(--lean,0deg)) scale(1.06);
+  box-shadow:0 26px 50px -20px rgba(46,42,31,.55);transition:box-shadow .2s,border-color .2s}
+.bench-items li.is-settling .obj{transition:transform .42s cubic-bezier(.2,1.6,.4,1)}
+.bench-items li.is-snapping{transition:left .4s cubic-bezier(.2,.9,.3,1),top .4s cubic-bezier(.2,.9,.3,1),opacity .22s}
+.bench-items li.is-linked{z-index:18}
+.bench-items li.is-linked .obj{border-color:var(--tone-ink);box-shadow:0 0 0 4px var(--tone-wash),var(--lift)}
+.bench-items li.is-nudge .obj{animation:nudge .4s}
+@keyframes nudge{
+  0%,100%{transform:rotate(var(--tilt,0deg))}
+  30%{transform:rotate(var(--tilt,0deg)) translateX(-6px)}
+  70%{transform:rotate(var(--tilt,0deg)) translateX(6px)}}
+
+/* ---- what the two of them share ---- */
+.bench-note{position:absolute;left:10px;right:10px;bottom:10px;z-index:24;display:flex;flex-direction:column;gap:6px;
+  padding:15px 18px 17px;border:1px solid var(--tone-ink);border-radius:14px;
+  background:rgba(255,254,251,.97);backdrop-filter:blur(6px);box-shadow:var(--lift);
+  animation:noteUp .32s cubic-bezier(.2,.9,.3,1)}
+.bench-note[hidden]{display:none}
+.bench-note .eyebrow{color:var(--tone-ink)}
+.bench-note strong{font-family:var(--display);font-weight:600;font-size:clamp(17px,1.6vw,21px);
+  line-height:1.15;letter-spacing:-.03em}
+.bench-note span{font-size:13.5px;line-height:1.55;color:var(--ink-2)}
+.bench-note .bench-all{margin-top:5px;padding-top:9px;border-top:1px solid var(--hair);
+  font-family:var(--display);font-size:14.5px;color:var(--tone-ink)}
+@keyframes noteUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+
+.bench-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:13px}
+.bench-hint{margin:0;font:500 9.5px/1.4 var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--faint)}
+.bench-score{display:flex;align-items:center;gap:6px;margin:0;
+  font:500 9.5px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--graphite)}
+.bench-score i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--hair-2);
+  transition:background .3s,border-color .3s,transform .3s}
+.bench-score i.on{background:var(--tone);border-color:var(--tone-ink);transform:scale(1.2)}
+.bench-score span{margin-left:4px;white-space:nowrap}
 
 /* ---------------- bands ---------------- */
 .band{padding:clamp(58px,8vw,118px) var(--gut)}
@@ -282,8 +347,10 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
   .bench-items li{position:static !important}
   .obj{width:100% !important;transform:none !important;cursor:pointer}
   .obj:hover{transform:translateY(-3px)}
-  .obj-art{height:56px !important}
-  .bench-hint{display:none}
+  .obj-art{height:48px !important}
+  .bench-thread{display:none}
+  .bench-note{position:static;margin-top:12px;left:auto;right:auto;bottom:auto}
+  .bench-items li.is-dim{opacity:1}
   .system-row li + li .system{padding-left:0;border-left:0}
   .system{padding-right:0}
   .channel-collage li[data-size="wide"]{grid-column:span 1}
@@ -377,3 +444,122 @@ a.channel:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:v
   .nav-sep{display:none}
   .chrome-nav{flex:1;justify-content:flex-end;gap:6px}
 }
+
+
+/* ==================================================================
+   THROUGH-LINES IN A DETAIL SHEET
+   The bench hides these behind a gesture. Anyone on a phone, on a
+   keyboard, or in a hurry gets them plainly instead.
+   ================================================================== */
+.line-chips{margin-top:24px;padding-top:18px;border-top:1px solid var(--hair)}
+.line-chips h3{margin:0 0 10px;font-family:var(--mono);font-weight:500;font-size:9.5px;line-height:1;
+  letter-spacing:.17em;text-transform:uppercase;color:var(--graphite)}
+.line-chips ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.line-chips li{position:relative;padding:11px 15px 11px 30px;border-radius:10px;
+  background:var(--tone-wash);color:var(--tone-ink);
+  font-family:var(--display);font-weight:500;font-size:15.5px;line-height:1.3;letter-spacing:-.02em}
+.line-chips li::before{content:"";position:absolute;left:13px;top:50%;width:7px;height:7px;margin-top:-3.5px;
+  border-radius:50%;background:var(--tone)}
+
+/* ==================================================================
+   CHINESE
+   Not a translation layer — a second typographic system. Two things
+   break when the same CSS carries 中文, and neither is the copy's
+   fault: the display faces have no CJK glyphs, and every measure
+   written in `ch` comes out half as wide as intended, because a Han
+   character is roughly two `ch`. Both are fixed here rather than by
+   making the English worse. Tracking tuned for Latin (.17em) reads
+   as broken-apart on 汉字, and 9px is simply unreadable, so the
+   mono chrome is re-stated too.
+   ================================================================== */
+:root{
+  --display-zh:"Songti SC","Songti TC","Source Han Serif SC","Noto Serif CJK SC",serif;
+  --sans-zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+:root[lang="zh-Hans"] body{font-family:var(--sans),var(--sans-zh);line-height:1.8;
+  line-break:strict;word-break:normal;text-wrap:pretty}
+
+/* ---- display ---- */
+:root[lang="zh-Hans"] h1,
+:root[lang="zh-Hans"] h2,
+:root[lang="zh-Hans"] h3,
+:root[lang="zh-Hans"] .obj-title,
+:root[lang="zh-Hans"] .build-q,
+:root[lang="zh-Hans"] .bench-title,
+:root[lang="zh-Hans"] .bench-note strong,
+:root[lang="zh-Hans"] .thread-btn .t,
+:root[lang="zh-Hans"] .channel strong,
+:root[lang="zh-Hans"] .door strong,
+:root[lang="zh-Hans"] .build-meta .idx{
+  font-family:var(--display),var(--display-zh);letter-spacing:0;line-height:1.18}
+:root[lang="zh-Hans"] .line-chips li,
+:root[lang="zh-Hans"] .q-list li,
+:root[lang="zh-Hans"] .build-sec--learned p{
+  font-family:var(--display),var(--display-zh);letter-spacing:0;line-height:1.62}
+:root[lang="zh-Hans"] .hero h1{font-size:clamp(33px,4.3vw,62px);line-height:1.22}
+:root[lang="zh-Hans"] .hero h1 mark{padding:0 .04em}
+:root[lang="zh-Hans"] .band-head h2{line-height:1.2}
+:root[lang="zh-Hans"] .page-head h1{font-size:clamp(30px,4.4vw,60px);line-height:1.2}
+:root[lang="zh-Hans"] .obj-title{font-size:13.5px;line-height:1.35}
+
+/* ---- mono chrome: bigger, and not pulled apart ---- */
+:root[lang="zh-Hans"] .eyebrow,
+:root[lang="zh-Hans"] .kicker,
+:root[lang="zh-Hans"] .bench-hint,
+:root[lang="zh-Hans"] .bench-score,
+:root[lang="zh-Hans"] .chrome-nav a,
+:root[lang="zh-Hans"] .chrome-nav button,
+:root[lang="zh-Hans"] .brand-copy small,
+:root[lang="zh-Hans"] .cta,
+:root[lang="zh-Hans"] .obj-kind,
+:root[lang="zh-Hans"] .state,
+:root[lang="zh-Hans"] .chips span,
+:root[lang="zh-Hans"] .hero-facts li,
+:root[lang="zh-Hans"] .foot-nav a,
+:root[lang="zh-Hans"] .foot-note,
+:root[lang="zh-Hans"] .work-index a,
+:root[lang="zh-Hans"] .small-link,
+:root[lang="zh-Hans"] .system-cta,
+:root[lang="zh-Hans"] .thread-btn .go,
+:root[lang="zh-Hans"] .channel em,
+:root[lang="zh-Hans"] .channel small,
+:root[lang="zh-Hans"] .door em,
+:root[lang="zh-Hans"] .about-path span,
+:root[lang="zh-Hans"] .line-chips h3,
+:root[lang="zh-Hans"] .build-sec h3{
+  font-family:var(--mono),var(--sans-zh);letter-spacing:.06em;text-transform:none}
+:root[lang="zh-Hans"] .eyebrow,
+:root[lang="zh-Hans"] .kicker{font-size:11.5px}
+:root[lang="zh-Hans"] .build-sec h3,
+:root[lang="zh-Hans"] .line-chips h3{font-size:11px}
+:root[lang="zh-Hans"] .obj-kind{font-size:9.5px}
+:root[lang="zh-Hans"] .bench-hint{font-size:11px}
+:root[lang="zh-Hans"] .bench-score{font-size:10.5px}
+:root[lang="zh-Hans"] .cta,
+:root[lang="zh-Hans"] .state,
+:root[lang="zh-Hans"] .chrome-nav a,
+:root[lang="zh-Hans"] .chrome-nav button,
+:root[lang="zh-Hans"] .foot-nav a,
+:root[lang="zh-Hans"] .work-index a,
+:root[lang="zh-Hans"] .small-link,
+:root[lang="zh-Hans"] .system-cta,
+:root[lang="zh-Hans"] .door em,
+:root[lang="zh-Hans"] .channel em,
+:root[lang="zh-Hans"] .thread-btn .go{font-size:11.5px}
+:root[lang="zh-Hans"] .chips span,
+:root[lang="zh-Hans"] .hero-facts li,
+:root[lang="zh-Hans"] .about-path span,
+:root[lang="zh-Hans"] .channel small,
+:root[lang="zh-Hans"] .foot-note{font-size:11px}
+
+/* ---- measures: `ch` is an English unit, `em` is the honest one here ---- */
+:root[lang="zh-Hans"] .hero-sub{max-width:25em}
+:root[lang="zh-Hans"] .band-note{max-width:29em}
+:root[lang="zh-Hans"] .band-head,
+:root[lang="zh-Hans"] .page-head{max-width:34em}
+:root[lang="zh-Hans"] .page-head .band-note{max-width:31em}
+:root[lang="zh-Hans"] .build-sec p{max-width:31em}
+:root[lang="zh-Hans"] .door span{max-width:21em}
+:root[lang="zh-Hans"] .sheet-about p,
+:root[lang="zh-Hans"] .sheet-about h2,
+:root[lang="zh-Hans"] .talk p{max-width:31em}
