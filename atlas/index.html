@@ -1,0 +1,1817 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yi Wang — Learning Process Design</title>
+<meta name="description" content="Yi Wang designs AI systems for how people learn, reason, and create. A Practice Atlas of the questions, experiments, and systems behind Learning Process Design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fcfaf4; --paper-2:#f4efdf; --dot:#d9cfb8;
+  --ink:#191a18; --ink-2:#3e403b; --graphite:#716f67; --faint:#969083;
+  --hair:rgba(25,26,24,.17); --hair-2:rgba(25,26,24,.38);
+  --blue:#57b8ee; --blue-ink:#126b9c; --blue-wash:#e7f6fe;
+  --moss:#82bc70; --moss-ink:#397238; --moss-wash:#edf8e9;
+  --lilac:#ad8bea; --lilac-ink:#6443a8; --lilac-wash:#f3edff;
+  --peach:#ff9d68; --peach-ink:#a94b20; --peach-wash:#fff0e7;
+  --coral:#ef725c; --coral-ink:#9d3f31; --coral-wash:#ffebe6;
+  --butter:#f2c647; --butter-ink:#80600e; --butter-wash:#fff6d4;
+  --deep:#1f3a4c;
+  --lift:0 16px 38px -20px rgba(46,42,31,.45);
+  --sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--blue-ink);outline-offset:3px;border-radius:4px}
+
+/* ---------------- opening thesis ---------------- */
+.intro{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;padding:56px 7vw;
+  background-color:var(--paper);background-image:radial-gradient(rgba(217,207,184,.78) 1px,transparent 1px);background-size:28px 28px;
+  transition:opacity .42s ease,visibility .42s}
+.intro::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(252,250,244,.98) 0%,rgba(252,250,244,.92) 58%,rgba(252,250,244,.55) 100%)}
+.intro.is-dismissed{opacity:0;visibility:hidden;pointer-events:none}
+.intro-inner{position:relative;width:min(850px,100%);margin-right:min(18vw,220px)}
+.intro-name{margin:0;color:var(--blue-ink);font:500 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.intro-title{max-width:820px;margin:20px 0 0;font:500 clamp(42px,6vw,76px)/.98 var(--sans);letter-spacing:-.06em}
+.intro-lede{max-width:680px;margin:28px 0 0;font:300 clamp(21px,2.3vw,30px)/1.28 var(--serif);color:var(--ink-2)}
+.intro-process{max-width:680px;margin:22px 0 0;font-size:14px;line-height:1.65;color:var(--ink-2)}
+.intro-method{display:inline-block;margin:19px 0 0;padding:7px 10px;border-radius:6px;background:var(--blue-wash);color:var(--blue-ink);font:500 10px/1 var(--mono);letter-spacing:.07em}
+.intro-explore{display:flex;align-items:center;gap:10px;margin-top:35px;padding:0;border:0;background:transparent;cursor:pointer;
+  color:var(--ink);font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.intro-explore i{display:grid;place-items:center;width:31px;height:31px;border-radius:50%;background:var(--ink);color:var(--paper);font-style:normal;transition:transform .18s}
+.intro-explore:hover i{transform:translateY(3px)}
+.intro .language-switch{position:absolute;z-index:2;right:26px;top:24px}
+
+/* ---------------- canvas ---------------- */
+#viewport{position:fixed;inset:0;overflow:hidden;cursor:grab;touch-action:none;
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:28px 28px;background-position:50% 50%}
+#viewport.dragging{cursor:grabbing}
+#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0}
+#edges{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.edge{fill:none;stroke:rgba(66,63,56,.36);stroke-width:1.25;vector-effect:non-scaling-stroke;transition:stroke .25s,stroke-width .25s,opacity .25s}
+.edge[data-type="evolved"]{stroke-dasharray:6 5}
+.edge[data-type="part-of"],.edge[data-type="weaves"]{stroke-dasharray:2 4}
+.edge.hot{stroke:var(--blue-ink);stroke-width:2;opacity:1}
+.edge.is-hidden{opacity:0}
+.edge-hit{fill:none;stroke:transparent;stroke-width:18px;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:pointer}
+.edge-label{font:400 12.5px/1 var(--serif);font-style:italic;fill:var(--blue-ink);
+  paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+
+/* ---------------- card shell ---------------- */
+.card{position:absolute;transform:translate(-50%,-50%);cursor:pointer;overflow:hidden;
+  border:1px solid var(--hair);border-radius:12px;background:#fffefb;
+  box-shadow:0 2px 0 rgba(46,42,31,.03);transition:box-shadow .2s,border-color .2s,opacity .3s;will-change:left,top}
+.card:hover{border-color:var(--hair-2);box-shadow:var(--lift);z-index:6}
+.card.sel{border-color:var(--ink);box-shadow:0 0 0 3px rgba(87,184,238,.34),var(--lift);z-index:8}
+.card.mute{opacity:.2}
+.card.enter{animation:pop .36s cubic-bezier(.2,.9,.3,1) both}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.eyebrow{display:flex;align-items:center;gap:7px;color:var(--faint);
+  font:400 8.5px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.eyebrow .g{color:var(--tone-ink);font-size:9px;letter-spacing:0}
+.fold{position:absolute;right:10px;top:10px;width:20px;height:20px;padding:0;z-index:3;
+  border:1px solid var(--hair);border-radius:50%;background:rgba(255,255,255,.9);color:#8b8779;
+  cursor:pointer;font:400 12px/1 var(--mono);display:grid;place-items:center;transition:.18s}
+.fold:hover{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* ---------------- 1. identity ---------------- */
+.card--identity{padding:0;background:linear-gradient(180deg,#fffefb 0%,#fdfbf3 100%)}
+.id-top{display:flex;gap:14px;padding:20px 20px 16px;border-bottom:1px dashed var(--hair)}
+.id-mark{flex:none;width:74px;height:88px;border-radius:8px;position:relative;
+  background:linear-gradient(160deg,var(--butter-wash),var(--blue-wash));
+  display:grid;place-items:center;border:1px solid var(--hair)}
+.id-mark span{font:300 30px/1 var(--serif);letter-spacing:-.04em;color:var(--ink)}
+.id-mark::after{content:"";position:absolute;left:9px;top:-6px;width:36px;height:11px;
+  background:var(--butter);opacity:.7;border-radius:1px;transform:rotate(-3deg)}
+.id-name{margin:2px 0 0;font:600 24px/1 var(--sans);letter-spacing:-.035em}
+.id-role{margin:9px 0 0;font-size:12px;line-height:1.4;color:var(--ink-2)}
+.id-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+.tag-chip{border:1px solid var(--hair);border-radius:5px;padding:4px 7px;
+  font:400 8.5px/1 var(--mono);letter-spacing:.04em;color:#6f6c63;background:rgba(255,255,255,.7)}
+.id-facts{padding:14px 20px 8px}
+.id-fact{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:11.5px;color:var(--ink-2)}
+.id-fact b{flex:none;width:58px;color:var(--faint);font:400 8.5px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;font-weight:400}
+.id-links{display:flex;gap:6px;padding:8px 20px 18px}
+.id-link{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--hair);border-radius:7px;
+  padding:7px 10px;font:400 9px/1 var(--mono);letter-spacing:.03em;text-decoration:none;color:var(--ink-2);
+  background:rgba(255,255,255,.8);transition:.15s}
+a.id-link:hover{border-color:var(--ink);color:var(--ink)}
+
+/* ---------------- 2. thesis ---------------- */
+.card--thesis{padding:22px 24px 20px;background:#fffdf6;border-color:rgba(31,30,27,.26)}
+.card--thesis::after{content:"";position:absolute;inset:5px;border:1px solid rgba(31,30,27,.09);border-radius:8px;pointer-events:none}
+.thesis-q{position:absolute;right:16px;top:6px;font:300 54px/1 var(--serif);color:rgba(31,30,27,.07)}
+.thesis-line{margin:14px 0 0;font:italic 300 30px/1.08 var(--serif);letter-spacing:-.02em}
+.thesis-sub{margin:14px 0 0;padding-top:13px;border-top:1px dashed var(--hair);
+  font-size:12px;line-height:1.5;color:var(--ink-2)}
+
+/* ---------------- 3. timeline ---------------- */
+.card--timeline{padding:18px 18px 16px;background:#fffefb}
+.tl-rail{margin-top:15px;position:relative;padding-left:20px}
+.tl-rail::before{content:"";position:absolute;left:4.5px;top:6px;bottom:6px;width:1px;
+  background:repeating-linear-gradient(180deg,var(--hair) 0 3px,transparent 3px 7px)}
+.tl-row{position:relative;padding:0 0 15px}
+.tl-row:last-child{padding-bottom:0}
+.tl-row::before{content:"";position:absolute;left:-20px;top:3px;width:9px;height:9px;border-radius:50%;
+  background:#fffefb;border:1.5px solid var(--tl-dot,var(--hair-2))}
+.tl-row.now::before{background:var(--blue-ink);border-color:var(--blue-ink)}
+.tl-stage{display:inline-block;border-radius:4px;padding:3px 6px;margin-bottom:5px;
+  font:500 8px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.tl-title{display:block;font-size:12px;font-weight:600;letter-spacing:-.015em;line-height:1.25}
+.tl-note{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:var(--graphite)}
+
+/* ---------------- 4. cluster ---------------- */
+.card--cluster{padding:0;background:var(--tone-wash)}
+.cl-head{padding:14px 16px 12px;border-bottom:1px solid rgba(31,30,27,.07)}
+.cl-title{display:block;margin-top:9px;font-size:15px;font-weight:600;letter-spacing:-.025em}
+.cl-tag{display:block;margin-top:4px;color:var(--tone-ink);font:400 9.5px/1 var(--mono)}
+.cl-body{padding:10px 16px 13px;background:rgba(255,255,255,.62)}
+.cl-item{display:flex;align-items:center;gap:8px;padding:4.5px 0;font-size:11.5px;color:var(--ink-2)}
+.cl-item i{width:5px;height:5px;border-radius:50%;background:var(--tone);flex:none;font-style:normal}
+.cl-more{margin-top:7px;padding-top:8px;border-top:1px dashed rgba(31,30,27,.12);
+  color:var(--faint);font:400 8.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.card--cluster.compact .cl-head{border-bottom:0;padding:15px 16px 14px}
+
+/* ---------------- 4b. applied-workspace gallery ---------------- */
+.card--gallery{padding:0;background:var(--coral-wash);border-color:rgba(153,88,72,.2)}
+.ga-head{padding:14px 17px 12px;border-bottom:1px solid rgba(153,88,72,.13)}
+.ga-title{display:block;margin-top:9px;font-size:15px;font-weight:600;letter-spacing:-.025em}
+.ga-tag{display:block;margin-top:4px;color:var(--coral-ink);font:400 9.5px/1 var(--mono)}
+.ga-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:12px 15px 14px;background:rgba(255,255,255,.52)}
+.ga-tile{display:block;min-height:61px;padding:9px 10px;border:1px solid rgba(153,88,72,.16);border-radius:7px;background:rgba(255,255,255,.76);text-decoration:none;transition:.16s}
+.ga-tile:hover{transform:translateY(-1px);border-color:var(--coral-ink);box-shadow:0 6px 14px -12px rgba(80,40,32,.55)}
+.ga-tile.is-local{border-style:dashed;color:var(--graphite);cursor:default}
+.ga-tile b{display:block;font-size:11px;line-height:1.15;letter-spacing:-.01em}
+.ga-tile span{display:block;margin-top:4px;color:var(--graphite);font:400 8px/1.28 var(--mono)}
+.ga-state{display:inline-flex;align-items:center;gap:4px;margin-top:7px;color:var(--coral-ink);font:400 7.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.ga-state::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--coral)}
+.ga-state.local::before{background:transparent;border:1px solid var(--coral-ink)}
+.ga-eval{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px dashed rgba(153,88,72,.35);border-radius:7px;color:var(--ink-2)}
+.ga-eval b{font-size:10px}.ga-eval span{color:var(--coral-ink);font:400 8px/1 var(--mono);white-space:nowrap}
+.card--gallery.compact .ga-head{border-bottom:0;padding:15px 17px 14px}
+
+/* ---------------- 5. system ---------------- */
+.card--system{padding:0}
+.sy-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 43px 11px 15px;background:var(--tone-ink);color:#fff}
+.sy-name{font:500 13px/1 var(--mono);letter-spacing:.1em}
+.sy-role{max-width:108px;font:italic 300 13px/1 var(--serif);opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sy-body{padding:13px 15px 14px}
+.sy-def{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.sy-rail{display:flex;align-items:center;gap:6px;margin-top:12px;padding-top:11px;border-top:1px dashed var(--hair)}
+.sy-step{flex:1;text-align:center;border-radius:5px;padding:6px 3px;background:var(--tone-wash);
+  font:400 8.5px/1.25 var(--mono);color:var(--tone-ink)}
+.sy-step.now{background:var(--tone-ink);color:#fff}
+.sy-arrow{color:var(--faint);font:400 9px/1 var(--mono)}
+.sy-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.sy-tag{border:1px solid var(--hair);border-radius:5px;padding:4px 7px;
+  font:400 8px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--tone-ink);background:var(--tone-wash)}
+.sy-tag.open{border-style:dashed;color:var(--faint);background:transparent}
+
+/* ---------------- 6. stat (production scale) ---------------- */
+.card--stat{padding:15px 16px 16px;background:var(--moss-wash)}
+.st-scale{display:flex;align-items:flex-end;gap:6px;margin-top:14px}
+.st-step{flex:1;text-align:center}
+.st-bar{height:var(--bh);border-radius:3px 3px 0 0;background:var(--moss);opacity:.55;margin-bottom:6px}
+.st-step.last .st-bar{opacity:1}
+.st-num{display:block;font:500 10.5px/1 var(--mono);color:var(--moss-ink)}
+.st-cap{margin-top:12px;padding-top:10px;border-top:1px dashed var(--hair);
+  font-size:11px;line-height:1.45;color:var(--ink-2)}
+
+/* ---------------- 7. quote ---------------- */
+.card--quote{padding:20px 22px 18px;background:var(--deep);border-color:var(--deep);color:#f4f1e8}
+.card--quote .eyebrow{color:rgba(244,241,232,.5)}
+.qt-mark{position:absolute;left:14px;top:2px;font:300 52px/1 var(--serif);color:rgba(244,241,232,.14)}
+.qt-line{margin:14px 0 0;font:italic 300 21px/1.22 var(--serif);letter-spacing:-.01em}
+.qt-from{margin:13px 0 0;color:rgba(244,241,232,.62);font:400 9px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+
+/* ---------------- 8. sticky ---------------- */
+.card--sticky{border:0;border-radius:2px;background:var(--butter);
+  box-shadow:2px 4px 14px -6px rgba(46,42,31,.5);padding:15px 16px}
+.card--sticky.tilt-a{transform:translate(-50%,-50%) rotate(-1.8deg)}
+.card--sticky.tilt-b{transform:translate(-50%,-50%) rotate(1.6deg)}
+.card--sticky.enter{animation:none}
+.sticky-line{font:italic 400 15px/1.3 var(--serif);color:#3a3116}
+.sticky-from{display:block;margin-top:9px;font:400 8px/1 var(--mono);letter-spacing:.12em;
+  text-transform:uppercase;color:rgba(58,49,22,.55)}
+
+/* ---------------- 9. question / work ---------------- */
+.card--question{padding:12px 13px;background:var(--butter-wash);border-color:rgba(139,108,34,.22)}
+.qn-text{font:italic 400 13px/1.28 var(--serif);color:#43391c}
+.qn-tag{display:block;margin-top:6px;color:var(--butter-ink);font:400 8px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.card--work{padding:11px 13px}
+.wk-title{display:block;font-size:11.5px;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.wk-tag{display:block;margin-top:5px;color:var(--faint);font:400 8.5px/1 var(--mono);letter-spacing:.05em}
+.card--work::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tone)}
+.card--work.lineage{background:var(--blue-wash)}
+.wk-v{position:absolute;right:9px;bottom:8px;color:var(--blue-ink);font:400 8px/1 var(--mono);opacity:.6}
+
+/* ---------------- 9b. tutor-practice workspace ---------------- */
+.card--workspace{padding:0;background:#fffefb}
+.ws-shot{display:block;width:100%;height:108px;object-fit:cover;object-position:50% 0;border-bottom:1px solid var(--hair);background:var(--paper-2)}
+.ws-copy{padding:11px 13px 13px}
+.ws-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;letter-spacing:-.02em}
+.ws-kind{color:var(--tone-ink);font:400 8px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.ws-desc{display:block;margin-top:5px;color:var(--graphite);font-size:10px;line-height:1.35}
+.ws-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;color:var(--tone-ink);font:500 8.5px/1 var(--mono);letter-spacing:.04em;text-decoration:none}
+.ws-link:hover{text-decoration:underline}
+.ws-local{display:inline-flex;margin-top:10px;color:var(--faint);font:400 8px/1 var(--mono);letter-spacing:.04em}
+.card--workspace.simulation{background:var(--butter-wash);border-style:dashed}
+.sim-screen{height:108px;padding:15px;background:linear-gradient(135deg,#f6edca,#fffaf0);border-bottom:1px dashed rgba(139,108,34,.25)}
+.sim-meter{display:flex;align-items:flex-end;gap:5px;height:56px}
+.sim-meter i{display:block;flex:1;border-radius:3px 3px 0 0;background:var(--butter);opacity:.75}
+.sim-meter i:nth-child(1){height:28px}.sim-meter i:nth-child(2){height:42px}.sim-meter i:nth-child(3){height:20px;background:var(--peach)}.sim-meter i:nth-child(4){height:54px;background:var(--moss)}
+.sim-label{display:block;margin-top:8px;color:var(--butter-ink);font:400 8px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------------- 10. philosophy cards ---------------- */
+.card--commitment{padding:16px 17px 15px;background:#fffefb;border-top:4px solid var(--tone)}
+.cm-index{display:block;color:var(--tone-ink);font:500 9px/1 var(--mono);letter-spacing:.12em}
+.cm-title{display:block;margin-top:10px;font:italic 400 18px/1.15 var(--serif);letter-spacing:-.01em}
+.cm-copy{display:block;margin-top:7px;color:var(--ink-2);font-size:10.5px;line-height:1.38}
+.cm-proof{display:flex;flex-wrap:wrap;gap:4px;margin-top:11px;padding-top:9px;border-top:1px dashed var(--hair)}
+.cm-proof span{padding:4px 6px;border-radius:4px;background:var(--tone-wash);color:var(--tone-ink);font:400 7.5px/1 var(--mono);letter-spacing:.03em}
+.card--process{padding:17px 18px 15px;background:linear-gradient(150deg,#fffefb,var(--blue-wash))}
+.pr-title{display:block;margin-top:10px;font:600 15px/1.15 var(--sans);letter-spacing:-.025em}
+.pr-human{margin-top:13px;padding:8px 10px;border:1px solid rgba(47,109,146,.2);border-radius:7px;background:rgba(255,255,255,.72);text-align:center}
+.pr-human b{display:block;font:500 8px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--blue-ink)}
+.pr-human span{display:block;margin-top:5px;font:italic 400 13px/1.1 var(--serif)}
+.pr-split{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.pr-split span,.pr-chain span{padding:7px 5px;border:1px solid var(--hair);border-radius:6px;background:rgba(255,255,255,.68);text-align:center;font:400 8px/1 var(--mono);color:var(--ink-2)}
+.pr-chain{display:flex;align-items:center;gap:4px;margin-top:7px}.pr-chain i{color:var(--faint);font-style:normal;font-size:8px}
+.pr-loop{display:block;margin-top:9px;text-align:center;color:var(--blue-ink);font:italic 400 11px/1.1 var(--serif)}
+.pr-note{display:block;margin-top:10px;padding-top:9px;border-top:1px dashed var(--hair);color:var(--graphite);font:400 8px/1.45 var(--mono)}
+.card--direction{padding:15px 18px 16px;background:#fffefb}
+.dr-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.dr-head b{font-size:14px;letter-spacing:-.02em}.dr-head span{color:var(--faint);font:400 8px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.dr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.dr-item{padding:9px 10px;border-radius:7px;background:var(--paper-2);border-left:3px solid var(--tone)}
+.dr-item b{display:block;font:500 9px/1 var(--mono);letter-spacing:.08em}.dr-item span{display:block;margin-top:5px;color:var(--graphite);font-size:9px;line-height:1.3}
+.card--manifesto{padding:18px 20px 19px;background:var(--deep);border-color:var(--deep);color:#f6f2e8}
+.mf-title{display:block;margin-top:9px;font:italic 300 24px/1.05 var(--serif)}
+.mf-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:15px}
+.mf-item{padding:10px 11px;border-top:2px solid var(--tone);background:rgba(255,255,255,.07);font-size:10.5px;line-height:1.4;color:rgba(246,242,232,.84)}
+
+/* ---------------- world marks ---------------- */
+.mark{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  color:var(--faint);font:400 9px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;transition:opacity .4s}
+.mark span{display:block;margin-top:9px;width:120px;height:1px;background:linear-gradient(90deg,transparent,var(--dot),transparent)}
+.spark{position:absolute;transform:translate(-50%,-50%);color:var(--dot);font-size:13px;pointer-events:none}
+
+/* ---------------- chrome ---------------- */
+.chrome{position:fixed;z-index:12}
+.pane{border:1px solid var(--hair);border-radius:12px;background:rgba(252,250,244,.87);
+  box-shadow:0 10px 30px -20px rgba(46,42,31,.5);backdrop-filter:blur(12px) saturate(1.1)}
+.sidebar{left:18px;top:18px;bottom:18px;width:236px;padding:14px 12px 12px;overflow:hidden;
+  transition:width .28s cubic-bezier(.2,.8,.2,1),padding .28s;z-index:20}
+.sidebar.is-collapsed{width:44px;padding:10px 7px}
+.sidebar-toggle{position:absolute;right:10px;top:11px;width:24px;height:24px;border:1px solid var(--hair);
+  border-radius:7px;background:rgba(255,255,255,.68);color:var(--graphite);cursor:pointer;font:400 14px/1 var(--mono);transition:.18s}
+.sidebar-toggle:hover{border-color:var(--ink);color:var(--ink);background:#fff}
+.sidebar-inner{height:100%;display:flex;flex-direction:column;min-width:210px;overflow-y:auto;scrollbar-width:none;transition:opacity .16s}
+.sidebar-inner::-webkit-scrollbar{display:none}
+.sidebar.is-collapsed .sidebar-inner{opacity:0;pointer-events:none}
+.sidebar-brand{padding:3px 5px 15px;border-bottom:1px dashed var(--hair)}
+.sidebar-brand h1{margin:0;font:600 16px/1 var(--sans);letter-spacing:-.04em}
+.sidebar-brand p{margin:6px 0 0;color:var(--graphite);font:400 8.5px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.sidebar-section{margin-top:14px}
+.sidebar-nav{display:grid;gap:2px}
+.nav-jump{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:7px;padding:8px 7px;background:transparent;color:var(--ink-2);cursor:pointer;text-align:left;font-size:11px;transition:.15s}
+.nav-jump:hover,.nav-jump:focus-visible{background:rgba(87,184,238,.17);color:var(--ink)}
+.nav-jump i{width:14px;color:var(--faint);font:400 8px/1 var(--mono);font-style:normal}
+.nav-jump b{margin-left:auto;color:var(--faint);font:400 8px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.sidebar .layers{position:static;width:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.sidebar .minimap{position:static;width:auto;padding:0;margin-top:auto;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.sidebar .minimap svg{width:210px;height:76px}
+.sidebar-links{display:grid;gap:4px;margin-top:8px}
+.sidebar-link{display:flex;align-items:center;justify-content:space-between;padding:7px 7px;border:1px solid transparent;border-radius:7px;color:var(--ink-2);font:400 10px/1 var(--mono);text-decoration:none;transition:.15s}
+.sidebar-link:hover{border-color:var(--hair);background:rgba(255,255,255,.65);color:var(--ink)}
+.sidebar-footer{display:flex;align-items:center;justify-content:space-between;margin-top:11px;padding:11px 5px 1px;border-top:1px dashed var(--hair)}
+.language-switch{display:flex;align-items:center;gap:5px;border:1px solid var(--hair);border-radius:999px;padding:4px 6px;
+  background:rgba(255,255,255,.72);color:var(--graphite);cursor:ew-resize;touch-action:none;user-select:none;
+  font:500 8px/1 var(--mono);letter-spacing:.04em;transition:border-color .18s,background .18s}
+.language-switch:hover{border-color:var(--blue-ink);background:#fff}
+.lang-option{min-width:14px;text-align:center;opacity:.42;transition:opacity .18s,color .18s}
+.language-switch:not(.zh) .lang-en,.language-switch.zh .lang-zh{color:var(--blue-ink);opacity:1}
+.lang-track{position:relative;width:34px;height:18px;border:1px solid rgba(18,107,156,.28);border-radius:999px;background:var(--blue-wash)}
+.lang-track i{position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--blue-ink);
+  box-shadow:0 1px 3px rgba(25,26,24,.22);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.language-switch.zh .lang-track i{transform:translateX(16px)}
+.language-switch.is-dragging .lang-track i{transition:none}
+.sidebar-footnote{color:var(--faint);font:italic 300 11px/1 var(--serif)}
+.connection-controls{display:flex;gap:3px;padding:3px;border:1px solid var(--hair);border-radius:8px;background:rgba(255,255,255,.46)}
+.connection-mode{flex:1;border:0;border-radius:5px;padding:6px 4px;background:transparent;color:var(--graphite);cursor:pointer;font:400 8px/1 var(--mono);letter-spacing:.02em}
+.connection-mode:hover{color:var(--ink);background:rgba(87,184,238,.15)}
+.connection-mode.on{background:var(--blue-wash);color:var(--blue-ink)}
+.card.dragging-card{cursor:grabbing;box-shadow:0 10px 28px -14px rgba(46,42,31,.45);z-index:10}
+.brand{top:20px;left:22px}
+.brand h1{margin:0;font:600 15px/1 var(--sans);letter-spacing:-.03em}
+.brand p{margin:7px 0 0;color:var(--graphite);font:400 9px/1.5 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.hint{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;padding:9px 14px;
+  border-radius:999px;pointer-events:none;color:#8f8b80;font:400 9.5px/1 var(--mono)}
+.hint b{font-weight:500;color:var(--ink-2)}
+.hint i{width:1px;height:11px;background:var(--hair);display:block}
+.links{top:20px;right:22px;display:flex;gap:7px}
+.pill{appearance:none;border:1px solid var(--hair);background:rgba(252,250,244,.8);border-radius:999px;
+  padding:9px 13px;color:#6f6c63;font:400 9.5px/1 var(--mono);letter-spacing:.04em;cursor:pointer;
+  text-decoration:none;transition:.18s;display:inline-flex;gap:6px;align-items:center}
+.pill:hover{background:#fff;border-color:var(--hair-2);color:var(--ink)}
+.layers{top:96px;left:22px;width:176px;padding:11px 10px 9px}
+.pane-label{display:block;margin:2px 4px 10px;color:#918d81;font:400 8.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.layer{width:100%;display:flex;align-items:center;gap:9px;padding:7px 6px;border:0;border-radius:6px;
+  background:transparent;cursor:pointer;text-align:left;font-size:11px;color:var(--ink-2);transition:.15s}
+.layer:hover{background:rgba(87,184,238,.17);color:var(--ink)}
+.layer .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.layer.off{color:#b6b1a3}
+.layer.off .dot{background:transparent!important;box-shadow:inset 0 0 0 1px #c9c4b5}
+.layer-count{margin-left:auto;color:#b6b1a3;font:400 9px/1 var(--mono)}
+.minimap{left:22px;bottom:22px;width:176px;padding:11px 10px 10px}
+.minimap svg{display:block;width:154px;height:96px;border-radius:6px;background:rgba(243,239,227,.7)}
+.mm-node{fill:rgba(90,86,74,.34)}
+.mm-node.sel{fill:var(--blue-ink)}
+.mm-view{fill:rgba(87,184,238,.17);stroke:var(--blue-ink);stroke-width:1;vector-effect:non-scaling-stroke}
+.views{left:50%;bottom:22px;transform:translateX(-50%);text-align:center}
+.viewbar{display:flex;gap:3px;padding:4px;border-radius:999px}
+.view{appearance:none;border:0;background:transparent;border-radius:999px;cursor:pointer;
+  padding:9px 16px 8px;color:#6f6c63;font:400 10px/1 var(--mono);letter-spacing:.06em;transition:.2s}
+.view:hover{color:var(--ink)}
+.view.on{background:var(--ink);color:var(--paper)}
+.view b{display:block;font-weight:400;font-size:8px;letter-spacing:.14em;opacity:.5;margin-top:4px;text-transform:uppercase}
+.view-caption{margin-top:11px;color:#8f8b80;font:italic 300 15px/1 var(--serif);transition:opacity .25s}
+.zoom{right:22px;bottom:22px;display:flex;align-items:center;gap:2px;padding:4px}
+.zoom button{appearance:none;border:0;background:transparent;border-radius:8px;cursor:pointer;
+  width:30px;height:30px;color:#6f6c63;font:400 13px/1 var(--mono);transition:.15s}
+.zoom button:hover{background:rgba(31,30,27,.07);color:var(--ink)}
+.zoom .pct{width:48px;text-align:center;color:#8f8b80;font:400 9.5px/1 var(--mono)}
+.zoom .fit{width:auto;padding:0 11px;font-size:9.5px;letter-spacing:.06em}
+
+/* detail */
+.detail{right:22px;bottom:76px;width:344px;max-height:min(60vh,520px);overflow:auto;padding:20px 20px 18px;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .28s,transform .28s;scrollbar-width:thin}
+.detail.open{opacity:1;transform:none;pointer-events:auto}
+.detail .close{position:absolute;right:14px;top:14px;width:24px;height:24px;border:0;border-radius:50%;
+  background:transparent;color:#a09b8f;cursor:pointer;font:400 14px/1 var(--mono);transition:.15s}
+.detail .close:hover{background:rgba(31,30,27,.07);color:var(--ink)}
+.d-kick{display:flex;align-items:center;gap:7px;color:#918d81;font:400 8.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.d-kick .dot{width:7px;height:7px;border-radius:50%}
+.d-title{margin:12px 0 0;font-size:20px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.d-tag{margin:6px 0 0;color:var(--graphite);font:400 10px/1 var(--mono)}
+.d-role{margin:14px 0 0;font-size:13.5px;line-height:1.52;color:var(--ink-2)}
+.d-sec{margin:18px 0 0}
+.d-sec h3{margin:0 0 9px;color:#918d81;font:400 8.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;font-weight:400}
+.d-sec--question{padding:12px 13px;border-left:3px solid var(--tone);border-radius:0 8px 8px 0;background:var(--tone-wash)}
+.d-sec--question h3{color:var(--tone-ink)}
+.d-insight{margin:0;font:italic 400 16px/1.35 var(--serif);color:var(--ink)}
+.d-learning{margin:0;font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.d-list{margin:0;padding:0;list-style:none}
+.d-list li{position:relative;padding-left:15px;margin-bottom:6px;font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.d-list li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--tone,var(--butter))}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--hair);background:rgba(255,255,255,.7);border-radius:7px;
+  padding:6px 9px;cursor:pointer;font-size:11px;color:var(--ink-2);transition:.15s;text-align:left}
+.chip:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+.chip em{font:italic 300 12px/1 var(--serif);color:var(--blue-ink);margin-right:5px}
+.arts{display:flex;flex-wrap:wrap;gap:6px}
+.art{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--hair);border-radius:7px;padding:7px 10px;
+  font:400 9.5px/1 var(--mono);letter-spacing:.03em;text-decoration:none;color:var(--ink-2);background:rgba(255,255,255,.7);transition:.15s}
+a.art:hover{border-color:var(--ink);color:var(--ink)}
+.art.soft{border-style:dashed;color:#a09b8f}
+.hover-insight{right:22px;bottom:76px;width:320px;padding:15px 17px;opacity:0;transform:translateY(8px);
+  pointer-events:none;transition:opacity .2s,transform .2s}
+.hover-insight.open{opacity:1;transform:none}
+.hi-title{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;font-weight:600}
+.hi-title span{color:var(--tone-ink);font:400 8px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.hi-learned{margin:10px 0 0;font:italic 400 15px/1.35 var(--serif);color:var(--ink)}
+.hi-label{display:block;margin-top:11px;color:var(--faint);font:400 7.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.hi-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.hi-tags span{padding:4px 6px;border-radius:5px;background:var(--tone-wash);color:var(--tone-ink);font:400 7.5px/1 var(--mono)}
+.edge-note{right:22px;bottom:76px;width:344px;padding:16px 18px;opacity:0;transform:translateY(10px);
+  pointer-events:none;transition:opacity .25s,transform .25s}
+.edge-note.open{opacity:1;transform:none;pointer-events:auto}
+.edge-note p{margin:0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.edge-note em{font:italic 300 16px/1 var(--serif);color:var(--blue-ink)}
+.edge-note button{margin-top:12px}
+
+@media (max-width:860px){
+  .intro{padding:76px 24px 48px}.intro-inner{margin:0}.intro-title{font-size:44px}.intro-lede{font-size:22px}.intro-process{font-size:13px}
+  .sidebar,.hint{display:none}
+  .links{top:16px;right:16px}
+  .views{bottom:16px}
+  .view{padding:9px 11px 8px;font-size:9px}
+  .zoom{display:none}
+  .detail,.edge-note{right:12px;left:12px;width:auto;bottom:92px;max-height:46vh}
+  .hover-insight{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* --- back to Yi Builds (added when the Atlas moved in-repo) --- */
+.yb-back{position:fixed;left:16px;top:16px;z-index:200;display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border:1px solid var(--hair);border-radius:999px;background:rgba(252,250,244,.92);
+  backdrop-filter:blur(8px);font:500 10px/1 var(--mono,"IBM Plex Mono",monospace);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-2);text-decoration:none;transition:border-color .18s,background .18s,color .18s}
+.yb-back:hover{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+.yb-back i{font-style:normal;font-size:13px}
+/* the atlas sidebar starts below the back-link so the two never overlap */
+.sidebar{top:62px}
+@media (max-width:860px){.sidebar{top:18px}}
+@media (max-width:700px){.yb-back{left:12px;top:12px;padding:7px 11px;font-size:9px}}
+</style>
+</head>
+<body>
+<a class="yb-back" href="/" aria-label="Back to Yi Builds"><i>←</i> YI BUILDS</a>
+
+<section class="intro" id="intro" aria-labelledby="intro-title">
+  <button class="language-switch" id="intro-language-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to Chinese">
+    <span class="lang-option lang-en">EN</span>
+    <span class="lang-track" aria-hidden="true"><i></i></span>
+    <span class="lang-option lang-zh">中</span>
+  </button>
+  <div class="intro-inner">
+    <p class="intro-name">Yi Wang · <span data-i18n="heroEyebrow">AI systems × learning × product design</span></p>
+    <h1 class="intro-title" id="intro-title" data-i18n="heroTitle">I design AI systems for how people learn, reason, and create.</h1>
+    <p class="intro-lede" data-i18n="heroLede">Most AI products optimize for better answers.</p>
+    <p class="intro-process" data-i18n="heroProcess">I’m interested in what happens between the question and the answer: how ideas are represented, how people interact with them, what evidence reveals their understanding, and how AI decides what to do next.</p>
+    <p class="intro-method" data-i18n="heroMethod">I call this Learning Process Design.</p>
+    <button class="intro-explore" id="intro-explore"><span data-i18n="heroExplore">Explore the Practice Atlas</span><i>↓</i></button>
+  </div>
+</section>
+
+<div id="viewport">
+  <div id="world">
+    <svg id="edges" aria-hidden="true"></svg>
+    <div id="marks"></div>
+    <div id="nodes"></div>
+  </div>
+</div>
+
+<aside class="chrome pane sidebar" id="sidebar" aria-label="Portfolio navigation">
+  <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Collapse navigation" title="Collapse navigation">‹</button>
+  <div class="sidebar-inner">
+    <div class="sidebar-brand"><h1>Yi Wang</h1><p data-i18n="atlas">Practice Atlas · AI × learning</p></div>
+
+    <section class="sidebar-section" aria-label="Reading directions">
+      <span class="pane-label" data-i18n="directions">Read the atlas</span>
+      <nav class="sidebar-nav">
+        <button class="nav-jump" data-jump="overview"><i>01</i><span data-i18n="navOverview">The idea</span><b data-i18n="navAtGlance">start here</b></button>
+        <button class="nav-jump" data-jump="timeline"><i>02</i><span data-i18n="navTimeline">How the work evolved</span><b data-i18n="navStory">evolution</b></button>
+        <button class="nav-jump" data-jump="systems"><i>03</i><span data-i18n="navSystems">What I’m building now</span><b data-i18n="navNow">systems</b></button>
+        <button class="nav-jump" data-jump="tutors"><i>04</i><span data-i18n="navTutors">Learning design in practice</span><b data-i18n="navCases">cases</b></button>
+        <button class="nav-jump" data-jump="method"><i>05</i><span data-i18n="navMethod">How I design</span><b data-i18n="navMethodHint">method</b></button>
+        <button class="nav-jump" data-jump="experiments"><i>06</i><span data-i18n="navExperiments">Experiments</span><b data-i18n="navEvidence">evidence</b></button>
+        <button class="nav-jump" data-jump="mechanisms"><i>07</i><span data-i18n="navMechanisms">Questions I’m pursuing</span><b data-i18n="navWhy">why</b></button>
+        <button class="nav-jump" data-jump="field"><i>08</i><span data-i18n="navField">Notes &amp; writing</span><b data-i18n="navPublic">public</b></button>
+      </nav>
+    </section>
+
+    <section class="sidebar-section layers" aria-label="Map layers">
+      <span class="pane-label" data-i18n="layers">Layers</span><div id="layer-list"></div>
+    </section>
+
+    <section class="sidebar-section" aria-label="Connection visibility">
+      <span class="pane-label" data-i18n="connectionsControl">Connections</span>
+      <div class="connection-controls">
+        <button class="connection-mode on" data-connections="hover" data-i18n="connectionHover">Hover</button>
+        <button class="connection-mode" data-connections="always" data-i18n="connectionAlways">All labels</button>
+        <button class="connection-mode" data-connections="off" data-i18n="connectionOff">Hide</button>
+      </div>
+    </section>
+
+    <section class="sidebar-section">
+      <span class="pane-label" data-i18n="elsewhere">Elsewhere</span>
+      <nav class="sidebar-links">
+        <a class="sidebar-link" href="https://github.com/edu-ai-builders" target="_blank" rel="noopener"><span>GitHub</span><span>↗</span></a>
+        <a class="sidebar-link" href="https://mindfuledai.substack.com/" target="_blank" rel="noopener"><span>Mindful EdAI</span><span>↗</span></a>
+        <a class="sidebar-link" href="https://linkedin.com/in/thisisyiwang" target="_blank" rel="noopener"><span>LinkedIn</span><span>↗</span></a>
+      </nav>
+    </section>
+
+    <section class="minimap" aria-hidden="true">
+      <span class="pane-label" data-i18n="minimap">Minimap</span><svg id="mm" viewBox="0 0 154 96" preserveAspectRatio="none"></svg>
+    </section>
+
+    <div class="sidebar-footer">
+      <button class="language-switch" id="language-toggle" type="button" role="switch" aria-checked="false" aria-label="Switch to Chinese">
+        <span class="lang-option lang-en">EN</span>
+        <span class="lang-track" aria-hidden="true"><i></i></span>
+        <span class="lang-option lang-zh">中</span>
+      </button>
+      <span class="sidebar-footnote" data-i18n="sidebarFoot">questions ↔ learnings ↔ systems</span>
+    </div>
+  </div>
+</aside>
+
+<div class="chrome pane hint">
+  <span><b data-i18n="hintScroll">Scroll</b> <span data-i18n="hintZoom">zoom</span></span><i></i><span><b data-i18n="hintDrag">Drag</b> <span data-i18n="hintMove">move canvas</span></span><i></i><span><b data-i18n="hintClick">Click</b> <span data-i18n="hintOpen">a card to open it</span></span>
+</div>
+
+<div class="chrome views">
+  <div class="pane viewbar" role="tablist" aria-label="Views">
+    <button class="view on" data-view="merged" role="tab"><span data-i18n="viewMerged">The idea</span><b data-i18n="viewMergedHint">30 seconds</b></button>
+    <button class="view" data-view="full" role="tab"><span data-i18n="viewFull">Full atlas</span><b data-i18n="viewFullHint">idea ↔ evidence</b></button>
+    <button class="view" data-view="evolution" role="tab"><span data-i18n="viewEvolution">Evolution</span><b data-i18n="viewEvolutionHint">how it grew</b></button>
+    <button class="view" data-view="tutor" role="tab"><span data-i18n="viewTutor">In practice</span><b data-i18n="viewTutorHint">cases</b></button>
+    <button class="view" data-view="method" role="tab"><span data-i18n="viewMethod">How I design</span><b data-i18n="viewMethodHint">four moves</b></button>
+  </div>
+  <p class="view-caption" id="caption">The idea first; the graph shows how practice made it concrete.</p>
+</div>
+
+<div class="chrome pane zoom">
+  <button id="zoom-out" aria-label="Zoom out">−</button>
+  <span class="pct" id="pct">100%</span>
+  <button id="zoom-in" aria-label="Zoom in">+</button>
+  <button class="fit" id="fit">FIT</button>
+</div>
+
+<aside class="chrome pane detail" id="detail" aria-live="polite"></aside>
+<aside class="chrome pane hover-insight" id="hover-insight" aria-hidden="true"></aside>
+<aside class="chrome pane edge-note" id="edge-note"></aside>
+
+<script>
+(() => {
+/* ========================= tokens ========================= */
+const TONE = {
+  systems:'blue', mechanisms:'butter', experiments:'peach',
+  field:'lilac', foundation:'moss', mission:'blue', person:'blue', cases:'coral', commitments:'blue'
+};
+const GROUP_NAME = {
+  systems:'Current systems', mechanisms:'Learning mechanisms', experiments:'Experiments',
+  field:'Field notes', foundation:'Foundation', mission:'Thesis', person:'Person', cases:'Applied workspaces', commitments:'Design commitments'
+};
+const VERB = {
+  grounds:'frames', informed:'was shaped by', 'made-explicit':'became explicit through', compiled:'takes system form in',
+  tested:'was tested as', taught:'changed the next iteration of', encoded:'became a design constraint in', evolved:'evolved into',
+  current:'is now', 'part-of':'operates inside', weaves:'is recombined with', distributed:'becomes reusable through', started:'first appeared as',
+  implemented:'is embodied in', evaluates:'tests learning in', scaffolds:'provides contextual scaffolding in', prototyped:'was prototyped with', developed:'was developed through', available:'makes analysis available to', commitment:'is made concrete through',
+  representation:'is explored through', interaction:'is explored through', evidence:'seeks evidence through', adaptation:'adapts through'
+};
+const CAPTION = {
+  en:{merged:'The idea first; the graph shows how practice made it concrete.',full:'Ideas explain projects; projects revise the ideas.',evolution:'How questions became experiments, learnings, and systems.',tutor:'Concrete cases of learning-centered AI — and what each one taught me.',method:'Four moves I use to turn learning principles into product decisions.'},
+  zh:{merged:'先说清楚主张，再用整张图证明它如何从实践中形成。',full:'思想解释项目，项目也持续修正思想。',evolution:'问题如何成为实验、学习与系统。',tutor:'学习中心型 AI 的具体案例，以及每个案例教会我的事。',method:'我用四个动作，把学习原理变成具体的产品判断。'}
+};
+const COLUMNS = [{label:'Questions',x:-760},{label:'Experiments',x:-270},{label:'Learnings',x:220},{label:'Systems',x:700}];
+
+/* ========================= language ========================= */
+const UI = {
+  en:{atlas:'Practice Atlas · AI × learning',heroEyebrow:'AI systems × learning × product design',heroTitle:'I design AI systems for how people learn, reason, and create.',heroLede:'Most AI products optimize for better answers.',heroProcess:'I’m interested in what happens between the question and the answer: how ideas are represented, how people interact with them, what evidence reveals their understanding, and how AI decides what to do next.',heroMethod:'I call this Learning Process Design.',heroExplore:'Explore the Practice Atlas',directions:'Read the atlas',navOverview:'The idea',navAtGlance:'start here',navTimeline:'How the work evolved',navStory:'evolution',navSystems:'What I’m building now',navNow:'systems',navTutors:'Learning design in practice',navCases:'cases',navExperiments:'Experiments',navEvidence:'evidence',navMechanisms:'Questions I’m pursuing',navWhy:'why',navField:'Notes & writing',navPublic:'public',layers:'Layers',connectionsControl:'Connections',connectionHover:'Hover',connectionAlways:'Labels',connectionOff:'Off',elsewhere:'Elsewhere',minimap:'Minimap',sidebarFoot:'questions ↔ learnings ↔ systems',viewMerged:'The idea',viewMergedHint:'30 seconds',viewFull:'Full atlas',viewFullHint:'idea ↔ evidence',viewEvolution:'Evolution',viewEvolutionHint:'how it grew',viewTutor:'In practice',viewTutorHint:'cases',hintScroll:'Scroll',hintZoom:'zoom',hintDrag:'Drag',hintMove:'move canvas',hintClick:'Click',hintOpen:'a card to open it',throughline:'Learning Process Design',timeline:'How the work evolved',foundation:'Foundation · Tech company',pattern:'What the work taught me',openMap:'Open {n} on the map',whatCarries:'What it carries',questionTested:'Question I was testing',whatLearned:'What it taught me',contributedTo:'Contributed to',connections:'Connections',artifacts:'Artifacts',hidden:'hidden',collapse:'Collapse navigation',expand:'Expand navigation',columns:['Questions','Experiments','Learnings','Systems'],groups:{systems:'Systems in formation',mechanisms:'Questions I’m pursuing',experiments:'Experiments',field:'Notes & writing',foundation:'Foundation',mission:'Methodology',person:'Person',cases:'Learning design in practice',commitments:'Four design questions'},verbs:VERB},
+  zh:{atlas:'实践图谱 · AI × 学习',heroEyebrow:'AI 系统 × 学习 × 产品设计',heroTitle:'我为人如何学习、推理与创造而设计 AI 系统。',heroLede:'大多数 AI 产品都在优化怎样生成更好的答案。',heroProcess:'我更关心问题与答案之间发生了什么：想法如何被表征，人如何与之互动，什么证据能够揭示当前理解，以及 AI 如何决定下一步做什么。',heroMethod:'我把这称为 Learning Process Design。',heroExplore:'进入 Practice Atlas',directions:'阅读路径',navOverview:'核心主张',navAtGlance:'从这里开始',navTimeline:'这份工作如何演化',navStory:'演化',navSystems:'我现在在构建什么',navNow:'系统',navTutors:'学习设计的具体实践',navCases:'案例',navExperiments:'实验',navEvidence:'证据',navMechanisms:'我持续追问的问题',navWhy:'为什么',navField:'笔记与写作',navPublic:'公开',layers:'图层',connectionsControl:'连线',connectionHover:'悬停',connectionAlways:'显示文字',connectionOff:'关闭',elsewhere:'在别处',minimap:'缩略图',sidebarFoot:'问题 ↔ 学习 ↔ 系统',viewMerged:'核心主张',viewMergedHint:'30 秒',viewFull:'完整图谱',viewFullHint:'思想 ↔ 证据',viewEvolution:'演化',viewEvolutionHint:'如何生长',viewTutor:'具体实践',viewTutorHint:'案例',hintScroll:'滚动',hintZoom:'缩放',hintDrag:'拖拽',hintMove:'移动画布',hintClick:'点击',hintOpen:'打开卡片',throughline:'学习过程设计',timeline:'这份工作如何演化',foundation:'基础 · 科技公司',pattern:'实践教会我的事',openMap:'在图上展开 {n}',whatCarries:'它承载什么',questionTested:'我在验证的问题',whatLearned:'它教会我的事',contributedTo:'进入了下一步',connections:'关联',artifacts:'公开作品',hidden:'隐藏',collapse:'收起导航',expand:'展开导航',columns:['问题','实验','学习','系统'],groups:{systems:'形成中的系统',mechanisms:'持续追问的问题',experiments:'实验',field:'笔记与写作',foundation:'基础',mission:'方法论',person:'我',cases:'学习设计的具体实践',commitments:'四个设计问题'},verbs:{grounds:'界定',informed:'受到…塑造', 'made-explicit':'通过…被说清楚',compiled:'形成系统于',tested:'被实验为',taught:'改变了下一轮',encoded:'成为设计约束于',evolved:'演化为',current:'现在是', 'part-of':'运行于',weaves:'与…重新组合',distributed:'通过…成为可复用能力',started:'最初出现为',implemented:'体现于',evaluates:'检验学习于',scaffolds:'提供情境化脚手架于',prototyped:'通过…完成原型探索',developed:'通过…开发',available:'向…提供分析能力',commitment:'被拆解为',representation:'通过…探索表征',interaction:'通过…探索互动',evidence:'通过…寻找证据',adaptation:'通过…调整下一步'}}
+};
+Object.assign(UI.en,{navMethod:'How I design',navMethodHint:'method',viewMethod:'How I design',viewMethodHint:'four moves',connectionHover:'Hover',connectionAlways:'All labels',connectionOff:'Hide'});
+Object.assign(UI.zh,{navMethod:'我的设计方法',navMethodHint:'方法',viewMethod:'我的设计方法',viewMethodHint:'四个动作',connectionHover:'悬停',connectionAlways:'全部文字',connectionOff:'隐藏'});
+
+const ZH = {
+  me:{tag:'AI 产品建造者 · 学习系统设计',role:'我设计帮助人学习复杂事物的 AI 系统，关注人如何学习、推理与创造，而不只关注模型能够生成什么。',carries:['JHU EdD · 学习科学','科技公司 ML 工程 · 10B+/天规模','30+ 独立 AI 学习实验'],data:{role:'我设计帮助人学习复杂事物的 AI 系统。',tags:['JHU EdD','科技公司 ML','CMU MS','30+ 实验'],facts:[['研究主线','Learning Process Design'],['关注范围','学习 · 推理 · 创造'],['生产基础','科技公司 ML · 10B+/天']],links:[['Substack ↗','https://mindfuledai.substack.com/'],['GitHub ↗','https://github.com/edu-ai-builders']]}},
+  mission:{title:'Learning Process Design',tag:'核心问题',role:'大多数 AI 产品优化答案。我更关注让答案变得有用的过程：一个人沿途应该看见、操作、解释、修正或创造什么。',carries:['Representation · 什么形式更容易思考','Interaction · 人应该真正做什么','Evidence · 系统能观察到怎样的理解','Adaptation · 下一步最小而有用的介入'],data:{line:'AI 应该怎样帮助人学习复杂的事物？',sub:'设计过程，而不只设计答案。模型负责生成；产品负责设计理解发生的条件。'}},
+  timeline:{title:'这份工作如何演化',tag:'认知变化',role:'不是 résumé 时间线，而是核心问题如何从表征、互动与证据，逐渐发展到 artifact、设计知识和系统。',carries:['Representation → Interaction → Evidence','Externalization → Reuse → Systems'],data:{rows:[['表征','moss','Math / Geo Visualization','形式可以改变什么变得可理解。'],['互动','butter','Language tools · YouTube Sensei','支持必须发生在困难出现的时刻。'],['证据','peach','Coach Presence · Simulation','先观察，再决定怎样介入。'],['外化','lilac','TAKO','Reasoning 成为可编辑的 artifact。'],['复用','blue','Praxis Loom','设计判断可以被保存并重新组合。'],['现在','blue','TAKO · EDUOS · Praxis Loom','分发、开放访问与可复用设计知识。',true]]}},
+  mechanisms:{title:'我持续追问的问题',tag:'五个学习问题',role:'支撑所有工作的研究集群：不断决定做什么、如何判断它是否有效的问题。',carries:['先验知识与进入路径','脚手架与认知负荷','思维外化、反思与人的判断'],arts:[{label:'研究笔记'}]},
+  experiments:{title:'实验',tag:'四条实验线',role:'早期产品实验。它们不是被放弃的 app；每一个都在测试一种学习交互，并留下可用的教训。',carries:['内容 → 行动','思维 → 结构','反思 → 能动性','教学法 → 交互'],arts:[{label:'30+ 产品档案'}]},
+  field:{title:'笔记与写作',tag:'把判断说清楚',role:'写作、讲座和开放作品：让产品判断变得足够明确、可以被讨论。',carries:['Mindful EdAI 文章','讲座与研讨','开源示例'],arts:[{label:'Mindful EdAI ↗',href:'https://mindfuledai.substack.com/'}]},
+  'tech-company':{tag:'规模 + 审查',role:'生产基础：在真实规模里构建可靠的检测系统与 human-in-the-loop 工具。',carries:['可复用的评估与重训练框架','可靠性、延迟、隐私与审查纪律','九年生产环境交付'],arts:[{label:'ML 工程 · 9 年'}],data:{cap:'九年间每天处理的事件规模——评估纪律与人工审查在这里变成本能。'}},
+  tako:{tag:'对话 → 可分发产品',role:'一个引导式 UI：把对话变成可修改 artifact，再把 artifact 变成可分享、可收集数据的学习产品。教学法以模板形式跨学科复用。',question:'当对话不再转瞬即逝，会发生什么？',learned:'当 reasoning 离开聊天窗口，成为人可以检查、修改、分享并继续工作的对象时，AI 会更有用。',contributes:['Artifact thinking','可检查的人机协作','可分发的教学模板'],carries:['对话 → artifact → edit → share → collect','教学法成为可复用的 product template','做完即可分发并获取真实使用数据'],arts:[{label:'尚未公开'}],data:{def:'让 reasoning 成为可修改、可分享并可继续工作的对象。',rail:['Guided dialogue','Artifact','Share + data'],tags:['教学模板','可分发','数据闭环']}},
+  eduos:{tag:'开放 · 本地优先',role:'一个以教育公平为出发点的本地优先 AI 环境：当 VPN、闭源模型或昂贵云端不可用时，人仍能依靠开源模型、好的 examples 与方法论完成有价值的任务。',question:'当闭源模型、VPN 或昂贵云端不可用时，如何仍让人获得有能力的 AI 工作流？',learned:'Access 不只是提供一个模型；好的 examples、方法论和本地工作流本身也可以成为系统能力。',contributes:['Local-first runtime','开放模型工作流','教育 AI 的可及性'],carries:['开源与本地模型接入','examples 与方法论弥补推理能力差距','类似 open cloud-code 的 dashboard'],arts:[{label:'系统开发中'}],data:{def:'把 access 当作系统架构的一部分，而不是部署后的附加项。',tags:['local-first','open models','access']}},
+  praxis:{title:'Praxis Loom',tag:'设计知识 → 规模化想法',role:'原 Substrate AI：将论文、GitHub、产品与实践拆解并重组为 design knowledge、constraints 与产品想法，让 AI product creation 不停留在一次性灵感。',question:'研究、产品案例与设计 reasoning 能否成为可复用、可重组的想法生成材料？',learned:'真正可复用的资产不是界面，而是界面背后的设计判断。',contributes:['Design knowledge','Constraint-led idea generation','可规模化的产品工作流'],carries:['拆解论文、代码与产品目录','有约束的 idea generation','让成百上千个产品工作流成为可能'],arts:[{label:'工作中的系统'}],data:{def:'让设计判断成为可复用、可重组的产品生成材料。',tags:['directories','analysis','scale']}},
+  lesson:{title:'Built ≠ used ≠ learning happened',tag:'关键模式',role:'30+ 个产品留下的教训：发布工具不等于有人使用，有人使用也不等于学习发生。它成为后续所有系统的设计规则。',carries:['看学习证据，而非代理指标','教学法是约束，不是包装'],arts:[{label:'Field Note · 30+ 产品'}],data:{line:'Built ≠ used ≠ learning happened.',from:'来自两年、30+ 个产品'}},
+  'note-a':{title:'教学法是一种约束',tag:'工作便签',role:'教学法是系统的架构约束，不是产品做好后才贴上的包装。',data:{line:'教学法是一种约束，而不是包装。',from:'工作便签'}},
+  'note-b':{title:'实验仍然活着',tag:'工作便签',role:'当系统出现时，实验不会消失。它们的问题、教训和机制仍活在系统里。',data:{line:'当系统出现时，实验不会消失。',from:'这张图要表达的主张'}},
+  'm-prior':{title:'先验知识',role:'人如何进入一个自己还没有语言描述的领域？',carries:['起点','适应'],data:{q:'学习者从哪里开始？'}},
+  'm-scaffold':{title:'脚手架',role:'AI 怎样给足够支持，却不替人思考？',carries:['认知负荷','尝试之后的支持'],data:{q:'如何支持，但不代替思考？'}},
+  'm-externalize':{title:'外化思维',role:'人如何看见并重新组织自己的思维？',carries:['结构化文字','视觉推理'],data:{q:'如何看见自己的思维？'}},
+  'm-reflect':{title:'反思',role:'反馈怎样成为学习者的下一步行动？',carries:['元认知','修订'],data:{q:'反馈怎样变成行动？'}},
+  'm-judgment':{title:'人的判断',role:'AI 系统如何保持让使用者可检查、可修改？',carries:['信任','审查循环'],data:{q:'人还能检查它吗？'}},
+  'e-content':{title:'输入 → 学习行动',role:'YouTube Sensei 探索怎样把视频、语音和 transcript 变成主动回忆、语境解释与下一步学习行动，而不是更多内容。',question:'丰富的输入怎样成为学习者真正可以操作的材料？',learned:'Scaffold 应该在困难发生时被选择，而不是以更多解释的形式一次性堆上去。',contributes:['Scaffold families','Pedagogical interactions','YouTube Sensei'],carries:['YouTube Sensei','语言学习工具'],data:{tag:'YouTube Sensei'}},
+  'e-thought':{title:'思考 → 可编辑形式',role:'Omniverse 与 Verso 探索怎样把模糊思考外化成可见、可编辑、可导航的文章、图与结构。',question:'模糊思考怎样成为人可以继续修改的形式？',learned:'当 reasoning 成为可见、可编辑的 representation 时，人可以真正参与和修正。',contributes:['Bidirectional representations','Artifact memory','Omniverse · Verso'],carries:['Omniverse Note','Verso','Smart Annotator'],data:{tag:'Omniverse · Verso'}},
+  'e-reflection':{title:'对话 → 反思',role:'Coach Presence 探索 AI 如何依据人的表达与 coach 方法促进反思，而不是直接给泛化建议。',question:'AI 怎样支持反思，而不是过早给出建议？',learned:'高信任领域首先需要更好的 evidence 与 reflection，然后才是 recommendation。',contributes:['Evidence-led reflection','Coach method continuity','Coach Presence'],carries:['Coach Presence','Reflection Notes'],data:{tag:'Coach Presence'}},
+  'e-interaction':{title:'概念 → 交互',role:'Math 与 Geo Visualization 探索 manipulation 和 representation 怎样改变概念形成。',question:'Representation 本身能否改变一个人认知上可以看见和操作的东西？',learned:'表征不是内容的装饰；它可以直接改变什么在认知上变得可用。',contributes:['Representation primitives','Interactive learning patterns','Math / Geo Visualization'],carries:['Math Visualization','Geo Visualization','Climate AI Class'],data:{tag:'Visualization'}},
+  'f-30':{title:'30+ 个产品',role:'快速构建实际教会、也没有教会我的：如何为真实学习而设计。',carries:['Built ≠ used ≠ learning happened','成为后续系统的设计规则'],data:{tag:'文章'}},
+  'f-substack':{title:'Mindful EdAI',role:'把教育理念转化为 AI 工具的公开记录。',carries:['Substack 文章','Mind Meets Machine'],arts:[{label:'阅读 ↗',href:'https://mindfuledai.substack.com/'}],data:{tag:'Substack ↗'}},
+  'f-talks':{title:'讲座 + 研讨',role:'把实践放到会提出质疑的人面前测试。',carries:['Columbia、Penn、JHU','EMBA 讲座'],data:{tag:'讲座'}},
+  'f-open':{title:'开源',role:'可复用的示例与 skills，让其他人可以在底层学习理念之上继续构建。',carries:['edu-ai-builders','学科工具'],arts:[{label:'edu-ai-builders ↗',href:'https://github.com/edu-ai-builders'}],data:{tag:'GitHub ↗'}},
+  't-fast':{title:'PedaCode Fast',role:'第一次 paper-to-product handoff：快速把一篇研究变成可行动的蓝图。',carries:['论文 → 原型'],data:{tag:'论文 → 原型'}},
+  't-pedagrow':{title:'Pedagrow / PedaCode',role:'同一个想法发展成可检查的可视化设计工作流。',carries:['可配置工作流','视觉设计'],data:{tag:'可视化工作流'}},
+  't-current':{title:'TAKO 现在',role:'当前形态：每一步都保留证据的可追踪干预设计系统。',carries:['Grounding','可追踪性','人的修订'],data:{tag:'可追踪设计'}},
+  'o-runtime':{title:'创作运行时',role:'让教育意图成为可操作工作流、而非一次性 prompt 的环境。',carries:['持续结构','来源记录'],data:{tag:'组件'}},
+  'o-educode':{title:'EduCode',role:'一个面向教育者的 AI coding 实验，属于更大的 EDUOS 问题。',carries:['面向教育者的 AI coding'],data:{tag:'组件'}},
+  'p-threads':{title:'研究线索',role:'Praxis Loom 的第一个工作线索：被保留的研究与产品信号。',carries:['待随产品定义精化'],data:{tag:'线索'}},
+  'p-patterns':{title:'实践模式',role:'第二个工作线索：可复用的学习系统设计、构建与审查方式。',carries:['待随产品定义精化'],data:{tag:'线索'}}
+  ,workspaces:{title:'应用工作空间',tag:'五个具体证据',role:'不是另一组独立作品，而是同一套教学法如何在写作、coaching、研究、语言学习与学习验证中落地的可用证据。',carries:['跨页面、跨内容的记忆型 AI 助手','AI 行动先预览，再由人确认','把学习是否发生变成可测试的问题'],data:{tag:'已上线与本地原型',projects:[{name:'Verso',role:'写作 + 文章记忆',state:'已上线',href:'https://www.writewithverso.com/dashboard'},{name:'Coach Presence',role:'coaching 方法的延续',state:'已上线',href:'https://coach-presence-rebuild.vercel.app/'},{name:'Omniverse Studio',role:'文字 ↔ 结构图研究',state:'Preview',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'},{name:'YouTube Sensei',role:'问题驱动的语言学习',state:'本地 demo'}],evaluation:{name:'Learner Simulation',state:'验证学习旅程 · 构建中'}}},
+  'context-ai':{title:'情境化 AI',tag:'共享模式',role:'一个记住用户当前作品、进度和之前选择的助手；它能够围绕内容和工具导航，但不会绕过人的确认。',carries:['任务、内容与旅程的记忆','在工作空间中导航与调用工具','改动前保持可检查、可确认'],data:{line:'Context is the interface.',from:'跨五个工作空间的共享 chatbot 模式'}},
+  'case-verso':{title:'Verso',tag:'写作工作空间 · 已上线',role:'面向写作者的 AI workspace：围绕文章、结构和写作决策保持上下文，用语音或文字 brainstorm，并让用户先预览后确认改写。',carries:['Article Map、Thinking Graph、版本与搜索','持久化对话与全文/选区改写','所有 AI 修改都先预览、确认'],arts:[{label:'打开 Verso ↗',href:'https://www.writewithverso.com/dashboard'}],data:{tag:'writing + article memory'}},
+  'case-coach':{title:'Coach Presence',tag:'coaching 工作空间 · Preview',role:'把 coach 的方法、示例和教学风格带入两次人工辅导之间的计划、check-in 与反思，而不是给 mentee 泛泛的 AI 建议。',carries:['Coach Studio + Mentee Companion','profile、teaching examples、connection code','建议 plan → 确认 commitment → reminder → reflection'],arts:[{label:'打开 Coach Presence ↗',href:'https://coach-presence-rebuild.vercel.app/'}],data:{tag:'coach method + continuity'}},
+  'case-omniverse':{title:'Omniverse Studio',tag:'研究工作空间 · Preview',role:'让访谈、阅读和研究思考同时存在于文章与结构图里；两者可双向转换、编辑并回到证据。',carries:['1×2 / 2×2 text + canvas workspace','文字转图、图转文字与 AI 预览','Research Assistant：总结、brainstorm、生成图、反思'],arts:[{label:'打开 Omniverse Studio ↗',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'}],data:{tag:'research + text ↔ graph'}},
+  'case-sensei':{title:'YouTube Sensei',tag:'语言学习 tutor · 本地 demo',role:'带着问题搜索 YouTube、理解高价值 clips，并通过字幕、语境解释、练习与跨视频主动回忆真正学会表达。',carries:['question → clips → transcript → tutor → task','Global Sensei 可搜索、定位字幕、调取历史语境','下一步：接真实 YouTube / transcript backend'],arts:[{label:'本地 demo · 尚未公开'}],data:{tag:'language + contextual recall'}},
+  'case-simulation':{title:'Learner Simulation',tag:'验证层 · 本地 MVP',role:'用可配置 learner agent 和 Playwright 模拟不同学习者的点击、停留、错误、求助与迁移，检查一个产品是否真的帮助人学会。',carries:['mastery、confidence、belief、misconception 轨迹','12-run cohort anomaly 汇总','已发现：第一题答对，但迁移题失败'],arts:[{label:'本地 demo · 尚未公开'}],data:{tag:'test the learner journey'}},
+  'tutor-thesis':{title:'学习设计的具体实践',tag:'四个案例',role:'写作、coaching、研究与语言学习是 Learning Process Design 的四种具体测试：AI 如何提供脚手架，同时保留人的参与与判断。',carries:['四种 AI-mediated learning practice','共享 context，但不共享单一界面'],data:{line:'一种方法论，四种具体实践。',sub:'每个 workspace 都在测试：AI 何时介入、保留什么上下文，以及什么必须留给人。'}},
+  'tutor-context':{title:'情境化脚手架',tag:'共享模式',role:'四个 workspace 中的助手共享记忆与上下文：知道人正在做什么，帮助其在内容与功能之间导航，但不替代人的判断。',carries:['共享记忆与任务上下文','脚手架，而非第五个产品','行动可检查、可确认'],data:{line:'Context is the scaffold.',from:'共享模式，而非第五个产品'}},
+  'tutor-tako':{tag:'模板 → artifact',role:'一个引导式界面：将对话转成 artifact，再变成可分享、可收集数据的产品。教学模板能够跨学科形成学习体验。',question:'当对话不再转瞬即逝，会发生什么？',learned:'当 reasoning 离开聊天窗口，成为可以修改的思考对象时，AI 会更有用。',contributes:['Artifact thinking','可检查的人机协作','教学模板'],carries:['引导对话 → artifact','教学法变成可复用模板','做完即可分享与收集数据'],arts:[{label:'尚未公开'}],data:{cta:'尚未公开',desc:'当对话成为可编辑的 artifact，会发生什么？'}},
+  'tutor-eduos':{tag:'开放 · 本地访问',role:'一个开放、本地优先的教育 AI 环境：当人无法访问 VPN、闭源模型或昂贵云端基础设施时，仍能使用有能力的工作流。',question:'当闭源模型、VPN 或付费云端不可用时，如何让教育 AI 仍然可用？',learned:'Access 是产品架构问题：examples、方法论和本地工作流可以与模型一起承载能力。',contributes:['Local-first runtime','开放模型工作流','公平可及'],carries:['开放与本地模型访问','好的 examples 和方法论也是能力','教育 AI 工作流 dashboard'],arts:[{label:'工作中的系统'}],data:{def:'把 access 当作系统架构的一部分。',tags:['local-first','开源模型','公平']}},
+  'tutor-loom':{tag:'受约束的 idea generator',role:'原 Substrate AI：将论文、GitHub 项目与产品材料拆解、重组，形成受约束的想法和可规模化的 AI 产品工作流。',question:'好产品背后的 reasoning 能否成为生成下一批产品的可复用材料？',learned:'真正可复用的资产不是界面，而是界面背后的设计判断。',contributes:['可组合的 design knowledge','有约束的 idea generation','可规模化的产品工作流'],carries:['拆解并重组输入','有约束的 idea generation','不止依赖一次性灵感的规模化产品创造'],arts:[{label:'工作中的系统'}],data:{def:'让设计判断成为下一批产品想法的可复用材料。',tags:['目录','分析','规模化']}},
+  'tutor-verso':{tag:'深度写作',role:'一个用于深度工作的写作 workspace：助手围绕一篇长文保持小而精确的上下文，帮助人 brainstorm、写大纲和修订。',question:'AI 如何支持深度写作，而不夺走作者的判断与作者身份？',learned:'有用的写作助手需要边界清楚的文章上下文和可审查的修改，而不只是更大的 chat。',contributes:['有边界的 context','可检查的 AI 行动','Artifact memory'],carries:['语音或文字 brainstorm','Article Map、Thinking Graph、版本历史','AI 改写必须先预览、确认'],arts:[{label:'打开 Verso ↗',href:'https://www.writewithverso.com/dashboard'}],data:{cta:'打开 Verso',desc:'AI 如何支持深度写作，而不夺走作者身份？'}},
+  'tutor-coach':{tag:'方法的延续',role:'人类 coach 用自己的方法与示例塑造 chatbot；系统在后台整理这种方法，并将其延续到 mentee 的计划、check-in 与反思。',question:'AI 如何支持反思，而不取代 coach 的判断？',learned:'在高信任领域，AI 应该先创造更好的证据与反思，再创造建议。',contributes:['Evidence-led reflection','方法的延续','人的可见性与判断'],carries:['Coach Studio + Mentee Companion','coach chatbot，而不只是填写 profile','计划 → commitment → check-in → reflection'],arts:[{label:'打开 Coach Presence ↗',href:'https://coach-presence-rebuild.vercel.app/'}],data:{cta:'打开 Coach Presence',desc:'AI 如何支持反思，而不取代 coach 的判断？'}},
+  'tutor-omniverse':{tag:'研究 sensemaking',role:'一个研究 workspace，让文章、结构图、证据与反思可以互相编辑、互相追溯，而不是散落在断裂的工具之间。',question:'研究过程中，文字、视觉结构与证据如何保持双向可编辑和可追溯？',learned:'当文字、图和证据保持连接，而不是分散在不同工具里时，reasoning 会更好。',contributes:['外化思维','双向 representation','与证据相连的反思'],carries:['文字 ↔ 图，且由人确认','跨材料与 canvas 的 Research Assistant','证据与推理保持连接'],arts:[{label:'打开 Omniverse Studio ↗',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'}],data:{cta:'打开 Omniverse Studio',desc:'文字、结构图与证据如何保持连接？'}},
+  'tutor-sensei':{tag:'语言学习',role:'一个问题驱动的语言 tutor：将 YouTube clips 和 transcript 转成语境解释、主动回忆、retrieval practice 与下一步学习任务。',question:'AI 如何把丰富、真实的输入变成学习者真正可以操作的材料？',learned:'好的 AI tutor 不是不断增加解释，而是在困难发生的时刻选择最小而有用的 scaffold。',contributes:['Scaffold selection','Pedagogical interactions','情境化 retrieval practice'],carries:['问题 → clips → transcript → task','Sensei popup 做 active recall 与 retrieval practice','通过 Praxis Loom 开发；用 TACO 原型化功能'],arts:[{label:'查看源码 ↗',href:'https://github.com/edu-ai-builders/youtube-sensei-learn-extension'}],data:{cta:'查看源码',desc:'真实视频如何成为可操作的学习材料？'}},
+  'tutor-simulation':{tag:'验证层',role:'一个 Playwright-first 的 learner profile simulation：在界面里观察点击、停留、求助、错误、反馈与迁移，而非仅凭使用量判断教学是否发生。',question:'如何测试学习者真的学会了，而不只是完成了界面流程？',learned:'答对和完成可能掩盖 confidence、misconception repair 与 transfer 的失败。',contributes:['可观察的 learner journey','面向迁移的评估','产品 adaptation 的证据'],carries:['可观察的 learner journey','mastery、confidence、belief、misconception 信号','测试学习与迁移，而不只是使用'],arts:[{label:'本地 demo · 尚未公开'}],data:{cta:'本地 demo · 尚未公开',desc:'学习者只是完成了流程，还是学会并迁移了？'}},
+  'home-process':{title:'Prompt 与 Answer 之间发生什么？',tag:'过程，而非答案',role:'我设计的不是更长的模型输出，而是一个人形成理解、留下证据并继续修正的路径。',carries:['Representation → Interaction','Evidence → Scaffold → Adaptation','Reflection → Artifact → Iteration'],data:{humanLabel:'常见默认',human:'Prompt → Model → Answer',left:'Representation',right:'Interaction',chain:['Evidence','Scaffold','Adaptation'],loop:'Reflection → Artifact → Iteration',note:'模型负责生成 · 产品负责设计理解发生的条件'}},
+  'c-state':{title:'Representation',tag:'设计问题 01',role:'什么形式能够让一个概念更容易被看见、操作、比较和思考？',carries:['Math / Geo Visualization','Omniverse','TACO'],data:{index:'01',copy:'什么形式能够让这个想法更容易思考？',proof:['Visualizations','Omniverse','TACO']}},
+  'c-manipulate':{title:'Interaction',tag:'设计问题 02',role:'人应该真正做什么，而不是被动接收一段 AI 输出？',carries:['YouTube Sensei','Coach Presence','TACO'],data:{index:'02',copy:'人应该真正做什么，而不只是接收答案？',proof:['Sensei','Coach','TACO']}},
+  'c-inspect':{title:'Evidence',tag:'设计问题 03',role:'系统能够观察到什么，来判断一个人当前理解了什么、卡在哪里、改变了什么？',carries:['Learner Simulation','Coach Presence','YouTube Sensei'],data:{index:'03',copy:'系统能观察到怎样的当前理解？',proof:['Simulation','Coach','Sensei']}},
+  'c-compound':{title:'Adaptation',tag:'设计问题 04',role:'根据当前证据，下一步最小而有用的介入是什么？什么时候 AI 应该说话，什么时候应该保持沉默？',carries:['YouTube Sensei','Coach Presence','Verso'],data:{index:'04',copy:'下一步最小而有用的介入是什么？',proof:['Sensei','Coach','Verso']}},
+  'home-direction':{title:'这些探索正在走向哪里',tag:'我现在在构建什么',role:'三个方向处理不同问题：分发学习设计、扩大开放访问、以及让设计知识可以组合并规模化。',carries:['TACO · 教学模板 → artifact → 分享与数据','EDUOS · 本地优先的开放学习运行环境','Praxis Loom · 可组合的 design knowledge 与受约束的 idea generation'],data:{items:[['TACO','对话 → artifact → 分享与数据'],['EDUOS','本地优先、开放可访问的 learning runtime'],['Praxis Loom','设计知识 → 受约束的产品想法']]}},
+  'method-thesis':{title:'我怎样设计以学习为中心的 AI',tag:'工作方法',role:'这四步把学习科学从抽象原则变成产品中可观察、可讨论的设计判断。',carries:['找到人的真实瓶颈','选择最小而有用的介入','把教学法变成交互','用证据决定下一步'],data:{line:'我怎样设计以学习为中心的 AI。',sub:'从人的瓶颈开始，而不是从模型能生成什么开始。'}},
+  'method-bottleneck':{title:'找到真正的瓶颈',tag:'步骤 01',role:'我从一个人当前无法看见、区分、解释、产出或修改什么开始，而不是从模型能够生成什么开始。',carries:['看不见什么？','区分不了什么？','无法解释或修改什么？'],data:{index:'01',copy:'先找到人当前无法看见、区分、解释、产出或修改的东西。',proof:['notice','distinguish','explain']}},
+  'method-intervention':{title:'选择最小而有用的介入',tag:'步骤 02',role:'有时答案是解释，但常常可能是比较、另一种表征、预测、逐步揭示、反馈，或者只是一个更好的问题。',carries:['Comparison','Representation','Prediction · reveal · feedback'],data:{index:'02',copy:'最有效的介入常常比最 impressive 的介入更小。',proof:['compare','reveal','ask']}},
+  'method-materialize':{title:'把教学法变成交互',tag:'步骤 03',role:'教学策略不应只藏在 prompt 里。如果机制依赖人的行动，它就应该在界面中变得可见。',carries:['什么被展示或暂缓？','人要比较、承诺还是修改？','机制如何进入 UI？'],data:{index:'03',copy:'把 hidden prompt strategy 变成用户真正要做的动作。',proof:['show','withhold','revise']}},
+  'method-evidence':{title:'用证据决定下一步',tag:'步骤 04',role:'Interaction 会产生证据。AI 应把证据当作关于当前理解的 hypothesis，而不是 verdict，再用它调整下一步。',carries:['Evidence ≠ diagnosis','Adapt the next move','保留人的判断'],data:{index:'04',copy:'把行为当作 hypothesis，而不是对学习者的最终诊断。',proof:['observe','hypothesize','adapt']}},
+  'method-beliefs':{title:'我相信什么',tag:'五条工作原则',role:'五个不断影响产品取舍的判断。',carries:['学习需要保留产生理解的思考','表征是 reasoning 的一部分','人的行为是证据而非诊断'],data:{items:['AI 不应移除创造学习的思考。','表征是 reasoning 的一部分，而非装饰。','最好的介入往往比最 impressive 的更小。','学习者行为是证据，而不是诊断。','最可复用的资产是界面背后的设计判断。']}}
+};
+
+/* ========================= graph ========================= */
+/* w/h = compact size · wf/hf = rich size (merged view, folded) */
+const nodes = [
+
+/* ---- person ---- */
+{id:'me',card:'identity',group:'person',home:true,title:'Yi Wang',tag:'AI product builder · learning systems designer',
+ views:['merged'],w:270,h:314,
+ role:'I design AI systems that help people learn complex things — grounded in nine years of production ML, a doctorate in education, and 30+ independent experiments.',
+ carries:['EdD, Johns Hopkins — learning science','ML engineer at a tech company — 10B+ events/day','30+ independent AI learning experiments'],
+ arts:[{label:'Mindful EdAI ↗',href:'https://mindfuledai.substack.com/'},{label:'GitHub ↗',href:'https://github.com/edu-ai-builders'}],
+ data:{
+   mark:'YW',
+   role:'I design AI systems that help people learn complex things.',
+   tags:['EdD · JHU','ML · Tech company','CMU MS','30+ experiments'],
+   facts:[['Focus','Learning Process Design'],['Across','Learning · reasoning · creation'],['At scale','Tech company ML · 10B+ events/day']],
+   links:[['Substack ↗','https://mindfuledai.substack.com/'],['GitHub ↗','https://github.com/edu-ai-builders']]
+ },
+ L:{merged:[-590,-175],full:[0,0],evolution:[0,0]}},
+
+/* ---- thesis ---- */
+{id:'mission',card:'thesis',group:'mission',home:true,title:'Learning Process Design',tag:'the central question',
+ w:450,h:270,
+ role:'Most AI products optimize the answer. I focus on the process that makes an answer useful: what a person should see, do, notice, explain, revise, or create along the way.',
+ carries:['Representation · What form makes the idea easier to think with?','Interaction · What should the person actually do?','Evidence · What can the system observe about understanding?','Adaptation · What is the smallest useful intervention next?'],
+ data:{line:'How should AI help humans learn complex things?',
+   sub:'Design the process, not just the answer. The model generates; the product designs the conditions for understanding.'},
+ L:{merged:[-120,-245],full:[0,-680],evolution:[700,-500]}},
+
+/* ---- 30-second idea-first overview ---- */
+{id:'home-process',card:'process',group:'mission',home:true,title:'What happens between prompt and answer?',tag:'Process, not output',
+ views:['merged'],w:310,h:300,
+ role:'I design a path through which a person can build understanding, leave evidence, and revise — not simply receive a longer model response.',
+ carries:['Representation → Interaction','Evidence → Scaffold → Adaptation','Reflection → Artifact → Iteration'],
+ data:{humanLabel:'Common default',human:'Prompt → Model → Answer',left:'Representation',right:'Interaction',chain:['Evidence','Scaffold','Adaptation'],loop:'Reflection → Artifact → Iteration',note:'THE MODEL GENERATES · THE PRODUCT DESIGNS CONDITIONS FOR UNDERSTANDING'},
+ L:{merged:[455,-175]}},
+
+{id:'c-state',card:'commitment',group:'commitments',tone:'moss',home:true,title:'Representation',tag:'design question 01',views:['merged','full'],w:245,h:170,
+ role:'What form makes an idea easier to see, manipulate, compare, and think with?',
+ carries:['Math / Geo Visualization','Omniverse','TACO'],
+ data:{index:'01',copy:'What form makes the idea easier to think with?',proof:['Visualizations','Omniverse','TACO']},
+ L:{merged:[-420,105],full:[-390,-430]}},
+{id:'c-manipulate',card:'commitment',group:'commitments',tone:'peach',home:true,title:'Interaction',tag:'design question 02',views:['merged','full'],w:245,h:170,
+ role:'What should the person actually do, rather than passively receive from AI?',
+ carries:['YouTube Sensei','Coach Presence','TACO'],
+ data:{index:'02',copy:'What should the person do, rather than passively receive?',proof:['Sensei','Coach','TACO']},
+ L:{merged:[-140,105],full:[-130,-430]}},
+{id:'c-inspect',card:'commitment',group:'commitments',tone:'lilac',home:true,title:'Evidence',tag:'design question 03',views:['merged','full'],w:245,h:170,
+ role:'What can the system observe about a person’s current understanding, difficulty, or change?',
+ carries:['Learner Simulation','Coach Presence','YouTube Sensei'],
+ data:{index:'03',copy:'What can the system observe about current understanding?',proof:['Simulation','Coach','Sensei']},
+ L:{merged:[140,105],full:[130,-430]}},
+{id:'c-compound',card:'commitment',group:'commitments',tone:'blue',home:true,title:'Adaptation',tag:'design question 04',views:['merged','full'],w:245,h:170,
+ role:'Given the evidence, what is the smallest useful intervention to make next — and when should AI stay quiet?',
+ carries:['YouTube Sensei','Coach Presence','Verso'],
+ data:{index:'04',copy:'What is the smallest useful intervention to make next?',proof:['Sensei','Coach','Verso']},
+ L:{merged:[420,105],full:[390,-430]}},
+
+{id:'home-direction',card:'direction',group:'systems',home:true,title:'Where this is going',tag:'what I’m building now',views:['merged'],w:760,h:142,
+ role:'Three system directions preserve different parts of the practice: distributing learning design, widening access, and making design knowledge composable at scale.',
+ carries:['TACO · pedagogical template → artifact → sharing and data','EDUOS · local-first access to learning workflows','Praxis Loom · design knowledge → constrained product ideas'],
+ data:{items:[['TACO','Dialogue → artifact → sharing + data'],['EDUOS','Local-first, open access to a learning runtime'],['Praxis Loom','Design knowledge → constrained product ideas']]},
+ L:{merged:[0,345]}},
+
+/* ---- how I design ---- */
+{id:'method-thesis',card:'thesis',group:'mission',method:true,methodOnly:true,title:'How I design learning-centered AI',tag:'working method',w:470,h:220,
+ role:'Four moves that turn learning science from an abstract principle into observable, discussable product judgment.',
+ carries:['Find the human bottleneck','Choose the smallest useful intervention','Materialize pedagogy into interaction','Use evidence to decide what happens next'],
+ data:{line:'How I design learning-centered AI.',sub:'Start from the human bottleneck — not from what the model can generate.'},L:{method:[0,-285]}},
+{id:'method-bottleneck',card:'commitment',group:'commitments',tone:'moss',method:true,methodOnly:true,title:'Find the bottleneck',tag:'move 01',w:245,h:185,
+ role:'I start with what the person is currently unable to see, distinguish, explain, produce, or revise — not with what the model can generate.',
+ carries:['What can they not yet see?','What distinction is missing?','What can they not explain or revise?'],
+ data:{index:'01',copy:'Find what the person cannot yet see, distinguish, explain, produce, or revise.',proof:['notice','distinguish','explain']},L:{method:[-405,20]}},
+{id:'method-intervention',card:'commitment',group:'commitments',tone:'peach',method:true,methodOnly:true,title:'Choose the smallest useful intervention',tag:'move 02',w:245,h:185,
+ role:'Sometimes that is an explanation. Often it is a comparison, another representation, a prediction, a partial reveal, feedback, or simply the right question.',
+ carries:['Comparison','Representation','Prediction · reveal · feedback'],
+ data:{index:'02',copy:'The most useful intervention is often smaller than the most impressive one.',proof:['compare','reveal','ask']},L:{method:[-135,20]}},
+{id:'method-materialize',card:'commitment',group:'commitments',tone:'lilac',method:true,methodOnly:true,title:'Materialize pedagogy into interaction',tag:'move 03',w:245,h:185,
+ role:'Teaching strategies should not stay hidden in prompts. If the mechanism depends on human action, it should become visible in the interface.',
+ carries:['What is shown or withheld?','What must a person compare, commit, or revise?','How does the mechanism enter the UI?'],
+ data:{index:'03',copy:'Turn hidden prompt strategy into something the person actually does.',proof:['show','withhold','revise']},L:{method:[135,20]}},
+{id:'method-evidence',card:'commitment',group:'commitments',tone:'blue',method:true,methodOnly:true,title:'Use evidence to decide what happens next',tag:'move 04',w:245,h:185,
+ role:'Interaction produces evidence. AI should treat it as a hypothesis about current understanding — not a verdict — and adapt the next move.',
+ carries:['Evidence ≠ diagnosis','Adapt the next move','Preserve human judgment'],
+ data:{index:'04',copy:'Treat behavior as a hypothesis about understanding, never a final diagnosis.',proof:['observe','hypothesize','adapt']},L:{method:[405,20]}},
+{id:'method-beliefs',card:'manifesto',group:'mission',method:true,methodOnly:true,title:'What I believe',tag:'five working principles',w:900,h:190,
+ role:'Five judgments that repeatedly shape product tradeoffs.',
+ carries:['Preserve the thinking that creates learning','Representation is part of reasoning','Behavior is evidence, not diagnosis'],
+ data:{items:['AI should not remove the thinking that creates learning.','Representation is part of reasoning, not decoration.','The best intervention is often smaller than the most impressive one.','Learner behavior is evidence — not a diagnosis.','The most reusable asset is the design judgment behind the interface.']},L:{method:[0,300]}},
+
+/* ---- timeline (merged only) ---- */
+{id:'timeline',card:'timeline',group:'person',title:'How the work evolved',tag:'practice timeline',
+ views:['merged'],w:280,h:465,
+ role:'Not a résumé timeline: the intellectual trajectory from representation and interaction toward evidence, artifacts, reusable design knowledge, and systems.',
+ carries:['Representation → interaction → evidence','Externalization → reuse → systems'],
+ data:{rows:[
+   ['Representation','moss','Math / Geo Visualization','Form can change what becomes understandable.'],
+   ['Interaction','butter','Language tools · YouTube Sensei','Support must meet the moment of difficulty.'],
+   ['Evidence','peach','Coach Presence · Simulation','Observe before deciding how to intervene.'],
+   ['Externalize','lilac','TAKO','Reasoning becomes an editable artifact.'],
+   ['Reuse','blue','Praxis Loom','Design judgment can be preserved and recombined.'],
+   ['Now','blue','TAKO · EDUOS · Praxis Loom','Distribution, access, and reusable design knowledge.',true]
+ ]},
+ L:{merged:[580,-160],full:[0,0],evolution:[0,0]}},
+
+/* ---- clusters ---- */
+{id:'mechanisms',card:'cluster',group:'mechanisms',title:'Questions I’m pursuing',tag:'five learning questions',
+ w:200,h:92,wf:235,hf:240,
+ role:'The research cluster underneath everything: the questions that keep deciding what gets built and how it is judged.',
+ carries:['Prior knowledge and entry points','Scaffolding and cognitive load','Externalized thought, reflection, human judgment'],
+ arts:[{label:'Research notes'}],
+ spread:{mode:'col',dx:-230,dy:0,gap:90},
+ L:{merged:[-180,-55],full:[-620,-430],evolution:[-760,-250]}},
+
+{id:'experiments',card:'cluster',group:'experiments',title:'Experiments',tag:'four threads',
+ w:200,h:92,wf:235,hf:218,
+ role:'Early product experiments. Not abandoned apps — each was a way to test a learning interaction and keep its lesson.',
+ carries:['Content → action','Thought → structure','Reflection → agency','Pedagogy → interaction'],
+ arts:[{label:'30+ product archive'}],
+ spread:{mode:'col',dx:210,dy:0,gap:78},
+ L:{merged:[140,-60],full:[-620,140],evolution:[-270,-250]}},
+
+{id:'field',card:'cluster',group:'field',title:'Notes & writing',tag:'public thinking',
+ w:200,h:92,wf:250,hf:218,
+ role:'Writing, talks, and open artifacts — where product judgment becomes explicit enough to argue with.',
+ carries:['Mindful EdAI essays','Talks and seminars','Open-source examples'],
+ arts:[{label:'Mindful EdAI ↗',href:'https://mindfuledai.substack.com/'}],
+ spread:{mode:'col',dx:250,dy:0,gap:78},
+ L:{merged:[580,205],full:[620,-430],evolution:[220,-250]}},
+
+/* ---- foundation ---- */
+{id:'tech-company',card:'stat',group:'foundation',title:'Tech company',tag:'scale + review',
+ w:235,h:214,
+ role:'The production foundation: reliable detection systems and human-in-the-loop tooling at real scale.',
+ carries:['Reusable evaluation and retraining frameworks','Reliability, latency, privacy, review discipline','Nine years of shipping to production'],
+ arts:[{label:'ML engineering · 9 yrs'}],
+ data:{steps:[['6M',22],['400M',40],['10B+',62]],cap:'Events per day, across nine years — where evaluation discipline and human review became instinct.'},
+ L:{merged:[-660,175],full:[-800,-60],evolution:[-760,380]}},
+
+/* ---- systems ---- */
+{id:'tako',card:'system',group:'systems',title:'TAKO',tag:'dialogue → distributable product',
+ w:220,h:150,wf:225,hf:200,
+ role:'A guided interface that turns dialogue into an editable artifact, then into a shareable learning product that can collect real usage data. Pedagogy becomes a reusable template across subjects.',
+ question:'What happens when a conversation stops being ephemeral?',
+ learned:'AI becomes more useful when reasoning can leave the chat window and become an object people can inspect, revise, share, and keep working with.',
+ contributes:['Artifact thinking','Inspectable human–AI collaboration','Distributable teaching templates'],
+ carries:['Dialogue → artifact → edit → share → collect','Pedagogy as a reusable product template','Immediate distribution and a data feedback loop'],
+ arts:[{label:'Not public yet'}],
+ data:{def:'Turn reasoning into an editable, shareable object people can keep shaping.',
+   rail:['Guided dialogue','Artifact','Share + data'],tags:['teaching template','distributable','data loop']},
+ spread:{mode:'row',dx:0,dy:185,gap:170},
+ L:{merged:[-310,285],full:[620,-70],evolution:[700,-250]}},
+
+{id:'eduos',card:'system',group:'systems',title:'EDUOS',tag:'open · local-first access',
+ w:220,h:150,wf:220,hf:184,
+ role:'A local-first AI environment motivated by educational access: people should still be able to use capable workflows when VPNs, closed models, or expensive cloud infrastructure are unavailable.',
+ question:'How can people still access capable AI workflows when closed models, VPNs, or expensive cloud infrastructure are unavailable?',
+ learned:'Access is not only model availability. Strong examples, methods, and local workflows can themselves become system capability.',
+ contributes:['Local-first runtime','Open-model workflows','Equitable access to education AI'],
+ carries:['Open and local model access','Examples and methods that compensate for weaker inference','A dashboard analogous to open cloud-code'],
+ arts:[{label:'System in development'}],
+ data:{def:'Treat access as part of the system architecture — not an afterthought to deployment.',
+   tags:['local-first','open models','access']},
+ spread:{mode:'row',dx:0,dy:280,gap:190},
+ L:{merged:[-30,275],full:[230,300],evolution:[700,-10]}},
+
+{id:'praxis',card:'system',group:'systems',title:'Praxis Loom',tag:'design knowledge → ideas at scale',
+ w:220,h:150,wf:220,hf:184,
+ role:'Formerly Substrate AI: decompose and recombine papers, GitHub projects, products, and practice into design knowledge, constraints, and scalable product ideas.',
+ question:'Can research, product examples, and design reasoning become reusable material for generating new ideas?',
+ learned:'The reusable asset is not the interface. It is the design judgment behind the interface.',
+ contributes:['Composable design knowledge','Constraint-led idea generation','Scalable product workflows'],
+ carries:['Decompose research, code, and product directories','Constraint-led idea generation','Scale product creation beyond one-off inspiration'],
+ arts:[{label:'System in development'}],
+ data:{def:'Make design judgment reusable material for the next product idea.',
+   tags:['directories','analysis','scale']},
+ spread:{mode:'row',dx:0,dy:185,gap:170},
+ L:{merged:[230,275],full:[720,300],evolution:[700,300]}},
+
+/* ---- the pattern that pivots everything ---- */
+{id:'lesson',card:'quote',group:'field',title:'Built ≠ used ≠ learning happened',tag:'the pattern',
+ w:250,h:142,
+ role:'The lesson that survived 30+ products: shipping a tool is not usage, and usage is not learning. It became the design rule for everything after it.',
+ carries:['Evidence of learning, not proxy signals','Pedagogy as a constraint, not a wrapper'],
+ arts:[{label:'Field note — 30+ products'}],
+ data:{line:'Built ≠ used ≠ learning happened.',from:'From 30+ products, two years'},
+ L:{merged:[580,430],full:[-160,330],evolution:[220,230]}},
+
+/* ---- applied workspaces: concrete evidence of the shared practice ---- */
+{id:'workspaces',card:'gallery',group:'cases',title:'Applied workspaces',tag:'five concrete proof points',
+ views:['merged'],w:260,h:92,wf:570,hf:244,
+ role:'Not another set of unrelated projects: usable evidence of the same pedagogy becoming product across writing, coaching, research, language learning, and learning validation.',
+ carries:['Memory-based assistants across pages and content','AI actions previewed and confirmed by people','Learning itself treated as something to test'],
+ data:{tag:'live workspaces + local prototypes',projects:[
+   {name:'Verso',role:'Writing + article memory',state:'Live',href:'https://www.writewithverso.com/dashboard'},
+   {name:'Coach Presence',role:'Coach method, carried forward',state:'Live',href:'https://coach-presence-rebuild.vercel.app/'},
+   {name:'Omniverse Studio',role:'Research · text ↔ graph',state:'Preview',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'},
+   {name:'YouTube Sensei',role:'Language, driven by questions',state:'Local demo'}
+ ],evaluation:{name:'Learner Simulation',state:'Tests the learner journey · in build'}},
+ spread:{mode:'row',dx:0,dy:242,gap:176},
+ L:{merged:[90,690],full:[0,0],evolution:[0,0]}},
+
+{id:'context-ai',card:'quote',group:'cases',title:'Contextual AI',tag:'shared pattern',
+ views:['full','evolution'],w:268,h:142,
+ role:'An assistant that remembers a person’s current artifact, progress, and prior choices; it can navigate content and tools without bypassing the person’s judgment.',
+ carries:['Memory of task, artifact, and journey','Navigation across workspace functions','Inspectable, confirmable actions'],
+ data:{line:'Context is the interface.',from:'The shared chatbot pattern across these workspaces'},
+ L:{full:[-160,555],evolution:[220,555]}},
+
+{id:'case-verso',card:'work',parent:'workspaces',group:'cases',title:'Verso',w:164,h:70,
+ role:'An AI workspace for writers: it keeps context around the article, its structure, and decisions; people can brainstorm by text or voice, then preview and confirm rewrites.',
+ carries:['Article Map, Thinking Graph, history, search','Persistent chat and full-document / selection rewrite','Every AI edit is previewed and confirmed'],
+ arts:[{label:'Open Verso ↗',href:'https://www.writewithverso.com/dashboard'}],data:{tag:'writing + article memory'},
+ L:{full:[-510,455],evolution:[-270,390]}},
+{id:'case-coach',card:'work',parent:'workspaces',group:'cases',title:'Coach Presence',w:164,h:70,
+ role:'A coaching workspace where a coach’s method, examples, and teaching style continue through plans, check-ins, and reflection between human sessions.',
+ carries:['Coach Studio + Mentee Companion','Profile, teaching examples, connection code','Suggested plan → confirmed commitment → reminder → reflection'],
+ arts:[{label:'Open Coach Presence ↗',href:'https://coach-presence-rebuild.vercel.app/'}],data:{tag:'coach method + continuity'},
+ L:{full:[-325,455],evolution:[-270,475]}},
+{id:'case-omniverse',card:'work',parent:'workspaces',group:'cases',title:'Omniverse Studio',w:164,h:70,
+ role:'A research workspace where interviews, readings, and thinking live as both article and graph — editable in either direction and traceable back to evidence.',
+ carries:['1×2 / 2×2 text + canvas workspace','Text → graph and graph → text with AI previews','Research Assistant for summary, graph generation, reflection'],
+ arts:[{label:'Open Omniverse Studio ↗',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'}],data:{tag:'research + text ↔ graph'},
+ L:{full:[20,455],evolution:[-55,390]}},
+{id:'case-sensei',card:'work',parent:'workspaces',group:'cases',title:'YouTube Sensei',w:164,h:70,
+ role:'A language tutor that starts from a learner’s question, finds high-value clips, then uses transcript, contextual explanations, tasks, and cross-video recall to teach expression.',
+ carries:['Question → clips → transcript → tutor → task','Global Sensei searches, locates subtitles, and recalls history','Next: connect a real YouTube / transcript backend'],
+ arts:[{label:'Local demo · not public yet'}],data:{tag:'language + contextual recall'},
+ L:{full:[205,455],evolution:[-55,475]}},
+{id:'case-simulation',card:'work',parent:'workspaces',group:'cases',title:'Learner Simulation',w:178,h:70,
+ role:'A Playwright-first learner-agent simulation that tests choices, dwell time, errors, help-seeking, and transfer across learner profiles — before assuming a product teaches.',
+ carries:['Mastery, confidence, belief, misconception trajectories','12-run cohort anomaly summary','Found: first answer correct, transfer failed'],
+ arts:[{label:'Local demo · not public yet'}],data:{tag:'test the learner journey'},
+ L:{full:[470,515],evolution:[220,655]}},
+
+/* ---- sticky notes (merged only) ---- */
+{id:'note-a',card:'sticky',group:'mission',title:'Pedagogy is a constraint',tag:'working note',
+ views:['merged'],w:175,h:114,tilt:'a',
+ role:'Pedagogy is an architectural constraint on the system, not a wrapper applied after the product works.',
+ data:{line:'Pedagogy is a constraint, not a wrapper.',from:'Working note'},
+ L:{merged:[-670,392],full:[0,0],evolution:[0,0]}},
+
+{id:'note-b',card:'sticky',group:'mission',title:'Experiments stay alive',tag:'working note',
+ views:['merged'],w:185,h:132,tilt:'b',
+ role:'Experiments do not disappear when a system appears. Their questions, lessons, and mechanisms stay alive inside it.',
+ data:{line:'Experiments don’t disappear when a system appears.',from:'The claim this map makes'},
+ L:{merged:[-670,532],full:[0,0],evolution:[0,0]}},
+
+/* ---- mechanisms: questions ---- */
+{id:'m-prior',card:'question',parent:'mechanisms',group:'mechanisms',title:'Prior knowledge',w:170,h:80,
+ role:'How does someone enter a domain they do not yet have language for?',carries:['Starting points','Adaptation'],
+ data:{q:'Where does a learner start?'},
+ L:{full:[-798,-330],evolution:[-760,-140]}},
+{id:'m-scaffold',card:'question',parent:'mechanisms',group:'mechanisms',title:'Scaffolding',w:170,h:80,
+ role:'How can AI give enough support without doing the thinking?',carries:['Cognitive load','Support after an attempt'],
+ data:{q:'Support without doing the thinking?'},
+ L:{full:[-620,-330],evolution:[-760,-52]}},
+{id:'m-externalize',card:'question',parent:'mechanisms',group:'mechanisms',title:'Externalize thought',w:170,h:80,
+ role:'How do people see and reorganize their own thinking?',carries:['Structured text','Visual reasoning'],
+ data:{q:'How do we see our own thinking?'},
+ L:{full:[-442,-330],evolution:[-760,36]}},
+{id:'m-reflect',card:'question',parent:'mechanisms',group:'mechanisms',title:'Reflection',w:170,h:80,
+ role:'How does feedback become the learner’s next action?',carries:['Metacognition','Revision'],
+ data:{q:'How does feedback become action?'},
+ L:{full:[-709,-240],evolution:[-760,124]}},
+{id:'m-judgment',card:'question',parent:'mechanisms',group:'mechanisms',title:'Human judgment',w:170,h:80,
+ role:'How does an AI system stay inspectable and revisable by the person using it?',carries:['Trust','Review loops'],
+ data:{q:'Can the person still inspect it?'},
+ L:{full:[-531,-240],evolution:[-760,212]}},
+
+/* ---- experiments ---- */
+{id:'e-content',card:'work',parent:'experiments',group:'experiments',title:'Input → learning action',w:158,h:62,
+ role:'YouTube Sensei asks how video, speech, and transcripts become retrieval practice, contextual explanation, and a next learning action — not more content.',carries:['YouTube Sensei','Language tools'],
+ question:'How can rich input become something a learner can actually work with?',
+ learned:'Scaffolding should be selected at the moment of difficulty, not piled on as more explanation.',
+ contributes:['Scaffold families','Pedagogical interactions','YouTube Sensei'],
+ data:{tag:'YouTube Sensei'},L:{full:[-810,255],evolution:[-270,-140]}},
+{id:'e-thought',card:'work',parent:'experiments',group:'experiments',title:'Thought → editable form',w:158,h:62,
+ role:'Omniverse and Verso ask how ambiguous thinking becomes a visible, editable, navigable article, graph, or structure.',carries:['Omniverse Note','Verso','Smart Annotator'],
+ question:'How can ambiguous thinking become a form a person can keep revising?',
+ learned:'When reasoning becomes a visible, editable representation, people can participate in and correct it.',
+ contributes:['Bidirectional representations','Artifact memory','Omniverse · Verso'],
+ data:{tag:'Omniverse · Verso'},L:{full:[-630,255],evolution:[-270,-62]}},
+{id:'e-reflection',card:'work',parent:'experiments',group:'experiments',title:'Dialogue → reflection',w:158,h:62,
+ role:'Coach Presence asks how AI can use a person’s evidence and a coach’s method to prompt reflection instead of giving generic advice.',carries:['Coach Presence','Reflection Notes'],
+ question:'How can AI support reflection without rushing to give advice?',
+ learned:'High-trust domains need better evidence and reflection before they need recommendations.',
+ contributes:['Evidence-led reflection','Coach method continuity','Coach Presence'],
+ data:{tag:'Coach Presence'},L:{full:[-810,340],evolution:[-270,16]}},
+{id:'e-interaction',card:'work',parent:'experiments',group:'experiments',title:'Concept → interaction',w:158,h:62,
+ role:'Math and Geo Visualization ask how manipulation and representation change concept formation.',carries:['Math Visualization','Geo Visualization','Climate AI Class'],
+ question:'Can representation itself change what becomes cognitively available?',
+ learned:'Representation is not decoration around content; it can change what a person can notice, manipulate, and understand.',
+ contributes:['Representation primitives','Interactive learning patterns','Math / Geo Visualization'],
+ data:{tag:'Visualization'},L:{full:[-630,340],evolution:[-270,94]}},
+
+/* ---- field notes ---- */
+{id:'f-30',card:'work',parent:'field',group:'field',title:'30+ products',w:158,h:62,
+ role:'What building fast did — and did not — teach about designing for learning.',
+ carries:['Built ≠ used ≠ learning happened','Became a design rule for later systems'],
+ data:{tag:'Essay'},L:{full:[540,-320],evolution:[220,-140]}},
+{id:'f-substack',card:'work',parent:'field',group:'field',title:'Mindful EdAI',w:158,h:62,
+ role:'A public record of translating educational ideas into AI tools.',carries:['Substack essays','Mind Meets Machine'],
+ arts:[{label:'Read ↗',href:'https://mindfuledai.substack.com/'}],
+ data:{tag:'Substack ↗'},L:{full:[700,-320],evolution:[220,-62]}},
+{id:'f-talks',card:'work',parent:'field',group:'field',title:'Talks + seminars',w:158,h:62,
+ role:'Teaching used as a way to test the practice in front of people who will push back.',carries:['Columbia, Penn, JHU','EMBA lecture'],
+ data:{tag:'Lectures'},L:{full:[540,-235],evolution:[220,16]}},
+{id:'f-open',card:'work',parent:'field',group:'field',title:'Open source',w:158,h:62,
+ role:'Reusable examples and skills, shared so others can build on the underlying learning ideas.',carries:['edu-ai-builders','Subject tools'],
+ arts:[{label:'edu-ai-builders ↗',href:'https://github.com/edu-ai-builders'}],
+ data:{tag:'GitHub ↗'},L:{full:[700,-235],evolution:[220,94]}},
+
+/* ---- TAKO lineage ---- */
+{id:'t-fast',card:'work',parent:'tako',group:'systems',title:'PedaCode Fast',w:158,h:62,lineage:'v1',
+ role:'The first paper-to-product handoff: turn a study into an actionable blueprint, fast.',carries:['Paper → prototype'],
+ data:{tag:'Paper → prototype'},L:{full:[440,60],evolution:[-270,230]}},
+{id:'t-pedagrow',card:'work',parent:'tako',group:'systems',title:'Pedagrow / PedaCode',w:158,h:62,lineage:'v2',
+ role:'The same idea, developed into an inspectable visual design workflow.',carries:['Configurable workflow','Visual design'],
+ data:{tag:'Visual workflow'},L:{full:[620,60],evolution:[220,380]}},
+{id:'t-current',card:'work',parent:'tako',group:'systems',title:'TAKO now',w:158,h:62,lineage:'now',
+ role:'The current form: a traceable intervention-design system where every step keeps its evidence.',carries:['Grounding','Traceability','Human revision'],
+ data:{tag:'Traceable design'},L:{full:[800,60],evolution:[700,-130]}},
+
+/* ---- EDUOS ---- */
+{id:'o-runtime',card:'work',parent:'eduos',group:'systems',title:'Authoring runtime',w:158,h:62,
+ role:'The environment where educational intent becomes an operable workflow instead of a one-off prompt.',carries:['Persistent structure','Provenance'],
+ data:{tag:'Component'},L:{full:[110,420],evolution:[700,105]}},
+{id:'o-educode',card:'work',parent:'eduos',group:'systems',title:'EduCode',w:158,h:62,
+ role:'An educator-facing coding experiment that belongs to the broader EDUOS question.',carries:['Educator-facing AI coding'],
+ data:{tag:'Component'},L:{full:[300,420],evolution:[700,183]}},
+
+/* ---- Praxis Loom ---- */
+{id:'p-threads',card:'work',parent:'praxis',group:'systems',title:'Research threads',w:158,h:62,
+ role:'The first working thread: accumulated research and product signal, kept instead of discarded.',carries:['To refine with the product definition'],
+ data:{tag:'Thread'},L:{full:[620,420],evolution:[700,420]}},
+{id:'p-patterns',card:'work',parent:'praxis',group:'systems',title:'Practice patterns',w:158,h:62,
+ role:'The second working thread: reusable ways of designing, building, and reviewing learning systems.',carries:['To refine with the product definition'],
+ data:{tag:'Thread'},L:{full:[830,420],evolution:[700,498]}},
+
+/* ---- dedicated AI Tutor Practice reading ---- */
+{id:'tutor-thesis',card:'thesis',group:'mission',tutor:true,tutorOnly:true,title:'Learning design in practice',tag:'four concrete cases',w:340,h:170,
+ role:'Writing, coaching, research, and language learning are four concrete tests of Learning Process Design: how AI can scaffold work while preserving human participation and judgment.',
+ carries:['Four AI-mediated learning practices','Shared context without forcing one interface'],
+ data:{line:'One methodology, four concrete practices.',sub:'Each workspace tests when AI should intervene, what context it should keep, and what must remain with the human.'},L:{tutor:[-420,-325]}},
+{id:'tutor-context',card:'quote',group:'cases',tutor:true,tutorOnly:true,title:'Contextual scaffolding',tag:'shared pattern',w:290,h:144,
+ role:'Across the four workspaces, the assistant shares memory and context: it knows the current work, helps a person navigate it, and offers support without taking over judgment.',
+ carries:['Shared memory and task context','Scaffolding, not a standalone product','Actions stay inspectable and confirmable'],
+ data:{line:'Context is the scaffold.',from:'A shared pattern — not a fifth product'},L:{tutor:[210,-325]}},
+{id:'tutor-tako',card:'workspace',group:'systems',tutor:true,tutorOnly:true,title:'TACO',tag:'template → artifact',w:260,h:218,
+ role:'A guided interface that turns dialogue into an artifact, then into a shareable product that can collect data. Its teaching templates can become learning experiences across subjects.',
+ question:'What happens when a conversation stops being ephemeral?',
+ learned:'AI becomes more useful when reasoning can leave the chat window and become an editable object people can think with.',
+ contributes:['Artifact thinking','Inspectable human–AI collaboration','Teaching templates'],
+ carries:['Guided dialogue → artifact','Pedagogy made into reusable templates','Share and collect data after making'],
+ arts:[{label:'Not public yet'}],
+ data:{img:'/atlas/assets/tako.png',cta:'Not public yet',desc:'What happens when dialogue becomes an editable artifact?'},L:{tutor:[-475,-65]}},
+{id:'tutor-eduos',card:'system',group:'systems',tutor:true,tutorOnly:true,title:'EDUOS',tag:'open local access',w:220,h:158,
+ role:'An open, local-first education AI environment: people should still be able to use capable workflows when they cannot reach a VPN, a closed model, or paid cloud infrastructure.',
+ question:'How can capable education AI remain available when closed models, VPNs, or paid cloud infrastructure are not?',
+ learned:'Access is a product architecture problem: examples, methods, and local workflows can carry capability alongside the model.',
+ contributes:['Local-first runtime','Open-model workflows','Equitable access'],
+ carries:['Open and local model access','Strong examples and methods as capability','Dashboard for education AI workflows'],
+ arts:[{label:'Working system · in progress'}],
+ data:{def:'Treat access as part of the system architecture.',tags:['local-first','open models','equity']},L:{tutor:[0,-65]}},
+{id:'tutor-loom',card:'system',group:'systems',tutor:true,tutorOnly:true,title:'Praxis Loom',tag:'constraint idea generator',w:230,h:158,
+ role:'Formerly Substrate AI: a system for breaking down and recombining papers, GitHub projects, and product material into constrained ideas and scalable AI-product workflows.',
+ question:'Can the reasoning behind useful products become reusable material for generating the next ones?',
+ learned:'The reusable asset is not the interface. It is the design judgment behind the interface.',
+ contributes:['Composable design knowledge','Constraint-led idea generation','Scalable product workflows'],
+ carries:['Decompose and recombine inputs','Constraint-led idea generation','Scale product creation beyond one-off inspiration'],
+ arts:[{label:'Working system · in progress'}],
+ data:{def:'Make design judgment reusable material for the next product idea.',tags:['directories','analysis','scale']},L:{tutor:[480,-65]}},
+{id:'tutor-verso',card:'workspace',group:'cases',tutor:true,tutorOnly:true,title:'Verso',tag:'deep writing',w:250,h:220,
+ role:'A writing workspace for deep work: the assistant holds a bounded, precise context around a long-form piece while helping a person brainstorm, outline, and revise.',
+ question:'How can AI support deep writing without taking authorship away from the writer?',
+ learned:'A useful writing assistant needs bounded article context and reviewable changes, not simply a larger chat.',
+ contributes:['Bounded context','Inspectable AI actions','Artifact memory'],
+ carries:['Voice or text brainstorm','Article Map, Thinking Graph, revision history','Preview and confirm before AI changes prose'],
+ arts:[{label:'Open Verso ↗',href:'https://www.writewithverso.com/dashboard'}],
+ data:{img:'/atlas/assets/verso.jpg',href:'https://www.writewithverso.com/dashboard',cta:'Open Verso',desc:'How can AI support deep writing without taking authorship away?'},L:{tutor:[-500,300]}},
+{id:'tutor-coach',card:'workspace',group:'cases',tutor:true,tutorOnly:true,title:'Coach Presence',tag:'method continuity',w:250,h:220,
+ role:'A human coach shapes a chatbot with their own method and examples; the system organizes that method and carries it through a mentee’s plans, check-ins, and reflection.',
+ question:'How can AI support reflection without replacing the coach’s judgment?',
+ learned:'In high-trust domains, AI should create better evidence and better reflection before it creates recommendations.',
+ contributes:['Evidence-led reflection','Method continuity','Human visibility and judgment'],
+ carries:['Coach Studio + Mentee Companion','Coach the chatbot, not just fill in a profile','Plan → commitment → check-in → reflection'],
+ arts:[{label:'Open Coach Presence ↗',href:'https://coach-presence-rebuild.vercel.app/'}],
+ data:{img:'/atlas/assets/coach-presence.jpg',href:'https://coach-presence-rebuild.vercel.app/',cta:'Open Coach Presence',desc:'How can AI support reflection without replacing coach judgment?'},L:{tutor:[-165,300]}},
+{id:'tutor-omniverse',card:'workspace',group:'cases',tutor:true,tutorOnly:true,title:'Omniverse Studio',tag:'research sensemaking',w:250,h:220,
+ role:'A research workspace that lets articles, structured graphs, evidence, and reflection remain mutually editable and traceable instead of splitting thinking across disconnected tools.',
+ question:'How can prose, visual structure, and evidence remain mutually editable and traceable during research?',
+ learned:'Reasoning improves when text, diagrams, and evidence remain connected instead of being fragmented across tools.',
+ contributes:['Externalized thinking','Bidirectional representations','Evidence-linked reflection'],
+ carries:['Text ↔ graph conversion with human approval','Research Assistant across material and canvas','Evidence and reasoning stay connected'],
+ arts:[{label:'Open Omniverse Studio ↗',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio'}],
+ data:{img:'/atlas/assets/omniverse.png',href:'https://omniverse-git-codex-knowledge-workspace-v1-yipossibles-projects.vercel.app/studio',cta:'Open Omniverse Studio',desc:'How can text, graph, and evidence remain connected?'},L:{tutor:[170,300]}},
+{id:'tutor-sensei',card:'workspace',group:'cases',tutor:true,tutorOnly:true,title:'YouTube Sensei',tag:'language learning',w:250,h:220,
+ role:'A question-led language tutor: it turns YouTube clips and transcripts into contextual explanation, active recall, retrieval practice, and the next learning task.',
+ question:'How can AI turn rich, authentic input into something a learner can actually work with?',
+ learned:'Good AI tutoring is less about adding explanations and more about selecting the smallest useful scaffold at the moment of difficulty.',
+ contributes:['Scaffold selection','Pedagogical interactions','Contextual retrieval practice'],
+ carries:['Question → clips → transcript → task','Sensei popup for active recall and retrieval practice','Developed through Praxis Loom; features prototyped with TACO'],
+ arts:[{label:'View source ↗',href:'https://github.com/edu-ai-builders/youtube-sensei-learn-extension'}],
+ data:{img:'/atlas/assets/youtube-sensei.png',href:'https://github.com/edu-ai-builders/youtube-sensei-learn-extension',cta:'View source',desc:'How can authentic video become workable learning material?'},L:{tutor:[505,300]}},
+{id:'tutor-simulation',card:'workspace',group:'mechanisms',tutor:true,tutorOnly:true,simulation:true,title:'Learner Simulation',tag:'validation layer',w:290,h:188,
+ role:'A Playwright-first simulation of different learner profiles, used to inspect clicks, dwell time, help-seeking, error, feedback, and transfer before concluding that an interface teaches.',
+ question:'How can I test whether a learner actually learned — rather than merely completed the interface?',
+ learned:'Correct answers and completion can hide failures of confidence, misconception repair, and transfer.',
+ contributes:['Observable learner journeys','Transfer-oriented evaluation','Evidence for product adaptation'],
+ carries:['Observable learner journeys','Mastery, confidence, belief, misconception signals','Tests learning and transfer, not only usage'],
+ arts:[{label:'Local demo · not public yet'}],
+ data:{cta:'Local demo · not public yet',desc:'Does the learner merely finish — or learn and transfer?'},L:{tutor:[0,570]}}
+];
+
+const edges = [
+ ['mission','home-process','grounds'],['mission','home-direction','compiled'],
+ ['mechanisms','mission','grounds'],['tech-company','mission','informed'],['field','mission','made-explicit'],
+ ['mission','tako','compiled',{en:'reasoning becomes useful when externalized',zh:'reasoning 在外化后变得更有用'}],
+ ['mission','eduos','compiled',{en:'access must be designed into the system',zh:'可及性必须进入系统架构'}],
+ ['mission','praxis','compiled',{en:'design judgment can become reusable',zh:'设计判断可以成为可复用知识'}],
+ ['mechanisms','experiments','tested'],['experiments','field','made-explicit'],
+ ['experiments','tako','taught'],['experiments','eduos','taught'],['experiments','praxis','taught'],
+ ['tech-company','m-judgment','informed'],['tech-company','tako','informed'],['tech-company','eduos','informed'],
+ ['m-prior','e-content','tested'],['m-scaffold','e-thought','tested'],['m-externalize','e-thought','tested'],
+ ['m-reflect','e-reflection','tested'],['m-judgment','e-reflection','tested'],['m-scaffold','e-interaction','tested'],
+ ['e-content','f-30','taught'],['e-reflection','f-30','taught'],['e-thought','f-substack','made-explicit'],
+ ['e-interaction','f-talks','made-explicit'],['f-talks','f-30','made-explicit'],
+ ['e-content','t-fast','started'],['e-thought','t-pedagrow','taught'],['e-interaction','p-patterns','taught'],
+ ['f-30','lesson','made-explicit'],['lesson','tako','encoded'],['lesson','eduos','encoded'],['lesson','praxis','encoded'],
+ ['f-open','eduos','distributed'],
+ ['t-fast','t-pedagrow','evolved'],['t-pedagrow','t-current','evolved'],['t-current','tako','current'],
+ ['o-runtime','eduos','part-of'],['o-educode','eduos','part-of'],
+ ['p-threads','praxis','part-of'],['p-patterns','praxis','part-of'],['p-threads','p-patterns','weaves'],
+ ['lesson','workspaces','encoded'],['workspaces','context-ai','implemented'],
+ ['case-verso','context-ai','implemented'],['case-coach','context-ai','implemented'],
+ ['case-omniverse','context-ai','implemented'],['case-sensei','context-ai','implemented'],
+ ['case-simulation','lesson','evaluates'],['case-simulation','tako','evaluates'],['case-simulation','eduos','evaluates'],
+ ['tutor-thesis','tutor-context','grounds'],
+ ['tutor-context','tutor-verso','scaffolds'],['tutor-context','tutor-coach','scaffolds'],
+ ['tutor-context','tutor-omniverse','scaffolds'],['tutor-context','tutor-sensei','scaffolds'],
+ ['tutor-tako','tutor-sensei','prototyped'],['tutor-loom','tutor-sensei','developed'],
+ ['tutor-eduos','tutor-loom','available'],
+ ['tutor-simulation','tutor-verso','evaluates'],['tutor-simulation','tutor-coach','evaluates'],
+ ['tutor-simulation','tutor-omniverse','evaluates'],['tutor-simulation','tutor-sensei','evaluates'],
+ ['method-thesis','method-bottleneck','commitment'],['method-thesis','method-intervention','commitment'],
+ ['method-thesis','method-materialize','commitment'],['method-thesis','method-evidence','commitment'],
+ ['method-thesis','method-beliefs','made-explicit'],
+ ['mission','c-state','commitment'],['mission','c-manipulate','commitment'],['mission','c-inspect','commitment'],['mission','c-compound','commitment'],
+ ['c-state','e-interaction','representation',{en:'representation can be a learning intervention',zh:'表征本身可以成为学习介入'}],
+ ['c-state','e-thought','representation',{en:'reasoning improves when it becomes editable',zh:'reasoning 在可编辑时变得更好'}],
+ ['c-state','tako','representation'],
+ ['c-manipulate','e-content','interaction',{en:'scaffolds should be selected, not stacked',zh:'scaffold 应该被选择，而不是被堆叠'}],
+ ['c-manipulate','e-reflection','interaction'],['c-manipulate','tako','interaction'],
+ ['c-inspect','m-judgment','evidence'],
+ ['c-inspect','e-reflection','evidence',{en:'evidence should precede intervention',zh:'证据应该先于介入'}],
+ ['c-inspect','e-content','evidence'],
+ ['c-compound','e-content','adaptation',{en:'adapt with the smallest useful scaffold',zh:'用最小而有用的 scaffold 调整下一步'}],
+ ['c-compound','e-reflection','adaptation'],['c-compound','lesson','adaptation']
+];
+
+/* ========================= state ========================= */
+const byId = Object.fromEntries(nodes.map(n=>[n.id,n]));
+const state = {view:'merged',locale:'en',connections:'hover',selected:null,hovered:null,hoveredEdge:null,expanded:new Set(),hidden:new Set(),overrides:{merged:{},full:{},evolution:{},tutor:{},method:{}},pan:{x:0,y:0},scale:1};
+const cur = {}, dom = {};
+const viewport=document.getElementById('viewport'), world=document.getElementById('world');
+const nodeLayer=document.getElementById('nodes'), markLayer=document.getElementById('marks');
+const edgeSvg=document.getElementById('edges'), detail=document.getElementById('detail');
+const hoverInsight=document.getElementById('hover-insight'), edgeNote=document.getElementById('edge-note'), mm=document.getElementById('mm');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const ui = () => UI[state.locale];
+const localize = n => {
+  if(state.locale==='en') return n;
+  const z=ZH[n.id]||{};
+  return {...n,...z,data:{...(n.data||{}),...(z.data||{})}};
+};
+const groupName = group => ui().groups[group] || group;
+const verb = type => ui().verbs[type] || type;
+const edgeText = edge => edge.insight?.[state.locale] || verb(edge.type);
+
+const kids = id => nodes.filter(n=>n.parent===id);
+const rich = n => !!n.wf && state.view==='merged' && !state.expanded.has(n.id);
+const size = n => rich(n) ? [n.wf,n.hf] : [n.w,n.h];
+const rootOf = id => {let n=byId[id];while(n&&n.parent)n=byId[n.parent];return n?n.id:id;};
+const LEGACY_CASES = new Set(['workspaces','context-ai','case-verso','case-coach','case-omniverse','case-sensei','case-simulation']);
+
+function visible(n){
+  if(state.view==='tutor') return !!n.tutor && !state.hidden.has(n.group);
+  if(state.view==='method') return !!n.method && !state.hidden.has(n.group);
+  if(LEGACY_CASES.has(n.id)) return false;
+  if(n.tutorOnly) return false;
+  if(n.methodOnly) return false;
+  if(state.view==='merged') return !!n.home && !state.hidden.has(n.group);
+  if(n.views && !n.views.includes(state.view)) return false;
+  if(state.hidden.has(n.group)) return false;
+  return true;
+}
+function anchor(id){
+  const n=byId[id]; if(!n) return null;
+  if(visible(n)) return id;
+  const r=rootOf(id);
+  return (byId[r]&&visible(byId[r]))?r:null;
+}
+function target(n){
+  const custom=state.overrides[state.view]?.[n.id]; if(custom) return custom;
+  if(state.view==='merged'){
+    if(!n.parent) return n.L.merged||n.L.full||n.L.evolution||n.L.tutor||n.L.method||[0,0];
+    const p=byId[n.parent], s=p.spread||{mode:'row',dx:0,dy:150,gap:180};
+    const list=kids(n.parent), i=list.indexOf(n), span=(list.length-1)*s.gap;
+    const [px,py]=target(p);
+    return s.mode==='row' ? [px+s.dx+i*s.gap-span/2, py+s.dy] : [px+s.dx, py+s.dy+i*s.gap-span/2];
+  }
+  return n.L[state.view]||n.L.full||n.L.merged||n.L.evolution||n.L.tutor||n.L.method||[0,0];
+}
+
+/* ========================= card templates ========================= */
+const esc = s => String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const eyebrow = (n,extra) => `<div class="eyebrow"><span class="g">◆</span>${esc(extra||groupName(n.group))}</div>`;
+
+const TPL = {
+  identity(n){const d=n.data;return `
+    <div class="id-top">
+      <div class="id-mark"><span>${d.mark}</span></div>
+      <div>
+        <h2 class="id-name">${esc(n.title)}</h2>
+        <p class="id-role">${esc(d.role)}</p>
+        <div class="id-tags">${d.tags.map(t=>`<span class="tag-chip">${esc(t)}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="id-facts">${d.facts.map(([k,v])=>`<div class="id-fact"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('')}</div>
+    <div class="id-links">${d.links.map(([l,h])=>`<a class="id-link" href="${h}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`;},
+
+  thesis(n){return `<span class="thesis-q">“</span>${eyebrow(n,ui().throughline)}
+    <p class="thesis-line">${esc(n.data.line)}</p>
+    <p class="thesis-sub">${esc(n.data.sub)}</p>`;},
+
+  timeline(n){return `${eyebrow(n,ui().timeline)}
+    <div class="tl-rail">${n.data.rows.map(([stage,tone,title,note,now])=>`
+      <div class="tl-row${now?' now':''}" style="--tl-dot:var(--${tone})">
+        <span class="tl-stage" style="background:var(--${tone}-wash);color:var(--${tone}-ink)">${esc(stage)}</span>
+        <b class="tl-title">${esc(title)}</b><span class="tl-note">${esc(note)}</span>
+      </div>`).join('')}</div>`;},
+
+  cluster(n){
+    const items = kids(n.id);
+    if(!rich(n)) return `<div class="cl-head">${eyebrow(n)}<span class="cl-title">${esc(n.title)}</span>
+      <span class="cl-tag">${esc(n.tag)}</span></div>`;
+    return `<div class="cl-head">${eyebrow(n)}<span class="cl-title">${esc(n.title)}</span>
+        <span class="cl-tag">${esc(n.tag)}</span></div>
+      <div class="cl-body">
+        ${items.map(k=>`<div class="cl-item"><i></i>${esc(localize(k).title)}</div>`).join('')}
+        <div class="cl-more">${ui().openMap.replace('{n}',items.length)}</div>
+      </div>`;},
+
+  gallery(n){
+    const d=n.data, local=state.locale==='zh';
+    if(!rich(n)) return `<div class="ga-head">${eyebrow(n)}<span class="ga-title">${esc(n.title)}</span>
+      <span class="ga-tag">${esc(n.tag)}</span></div>`;
+    const tile=p=>{
+      const stateText=esc(p.state||'');
+      const inner=`<b>${esc(p.name)}</b><span>${esc(p.role)}</span><small class="ga-state${p.href?'':' local'}">${stateText}</small>`;
+      return p.href
+        ?`<a class="ga-tile" href="${p.href}" target="_blank" rel="noopener">${inner}</a>`
+        :`<div class="ga-tile is-local" aria-label="${esc(p.name)} — ${stateText}">${inner}</div>`;
+    };
+    return `<div class="ga-head">${eyebrow(n)}<span class="ga-title">${esc(n.title)}</span>
+        <span class="ga-tag">${esc(d.tag||n.tag)}</span></div>
+      <div class="ga-grid">${d.projects.map(tile).join('')}
+        <div class="ga-eval"><b>${esc(d.evaluation.name)}</b><span>${esc(d.evaluation.state)}</span></div>
+      </div>`;},
+
+  workspace(n){const d=n.data;const preview=d.img
+    ?`<img class="ws-shot" src="${d.img}" alt="${esc(n.title)} workspace preview">`
+    :`<div class="sim-screen"><div class="sim-meter"><i></i><i></i><i></i><i></i></div><span class="sim-label">learner journey signals</span></div>`;
+    const action=d.href
+      ?`<a class="ws-link" href="${d.href}" target="_blank" rel="noopener">${esc(d.cta||'Open workspace')} ↗</a>`
+      :`<span class="ws-local">${esc(d.cta||'Local demo · not public yet')}</span>`;
+    return `${preview}<div class="ws-copy"><div class="ws-title"><span>${esc(n.title)}</span><small class="ws-kind">${esc(n.tag||'')}</small></div>
+      <span class="ws-desc">${esc(d.desc||'')}</span>${action}</div>`;},
+
+  commitment(n){const d=n.data;return `<span class="cm-index">${esc(d.index)}</span><span class="cm-title">${esc(n.title)}</span>
+    <span class="cm-copy">${esc(d.copy)}</span><div class="cm-proof">${d.proof.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`;},
+
+  process(n){const d=n.data;return `${eyebrow(n)}<span class="pr-title">${esc(n.title)}</span>
+    <div class="pr-human"><b>${esc(d.humanLabel||'Human')}</b><span>${esc(d.human)}</span></div>
+    <div class="pr-split"><span>${esc(d.left)}</span><span>${esc(d.right)}</span></div>
+    <div class="pr-chain">${d.chain.map((s,i)=>`${i?'<i>→</i>':''}<span>${esc(s)}</span>`).join('')}</div>
+    <span class="pr-loop">↺ ${esc(d.loop)}</span><span class="pr-note">${esc(d.note)}</span>`;},
+
+  direction(n){return `<div class="dr-head"><b>${esc(n.title)}</b><span>${esc(n.tag)}</span></div>
+    <div class="dr-grid">${n.data.items.map(([title,copy],i)=>`<div class="dr-item" style="--tone:var(--${['blue','moss','lilac'][i]})"><b>${esc(title)}</b><span>${esc(copy)}</span></div>`).join('')}</div>`;},
+
+  manifesto(n){return `${eyebrow(n)}<span class="mf-title">${esc(n.title)}</span>
+    <div class="mf-grid">${n.data.items.map((item,i)=>`<div class="mf-item" style="--tone:var(--${['blue','moss','peach','lilac','butter'][i]})">${esc(item)}</div>`).join('')}</div>`;},
+
+  system(n){const d=n.data;const showRail=rich(n)&&d.rail;return `
+    <div class="sy-bar"><span class="sy-name">${esc(n.title.toUpperCase())}</span><span class="sy-role">${esc(n.tag)}</span></div>
+    <div class="sy-body">
+      <p class="sy-def">${esc(d.def)}</p>
+      ${showRail?`<div class="sy-rail">${d.rail.map((s,i)=>
+        `${i?'<span class="sy-arrow">→</span>':''}<span class="sy-step${i===d.rail.length-1?' now':''}">${esc(s)}</span>`).join('')}</div>`:''}
+      ${rich(n)?`<div class="sy-tags">${d.tags.map(t=>
+        `<span class="sy-tag${/open|defining|build/.test(t)?' open':''}">${esc(t)}</span>`).join('')}</div>`:''}
+    </div>`;},
+
+  stat(n){const d=n.data;return `${eyebrow(n,ui().foundation)}
+    <div class="st-scale">${d.steps.map(([num,h],i)=>`
+      <div class="st-step${i===d.steps.length-1?' last':''}"><div class="st-bar" style="--bh:${h}px"></div>
+      <span class="st-num">${esc(num)}</span></div>`).join('')}</div>
+    <p class="st-cap">${esc(d.cap)}</p>`;},
+
+  quote(n){return `<span class="qt-mark">“</span>${eyebrow(n,ui().pattern)}
+    <p class="qt-line">${esc(n.data.line)}</p><p class="qt-from">${esc(n.data.from)}</p>`;},
+
+  sticky(n){return `<div class="sticky-line">${esc(n.data.line)}</div>
+    <span class="sticky-from">${esc(n.data.from)}</span>`;},
+
+  question(n){return `<div class="qn-text">${esc(n.data.q)}</div><span class="qn-tag">${esc(n.title)}</span>`;},
+
+  work(n){return `<span class="wk-title">${esc(n.title)}</span>
+    <span class="wk-tag">${esc(n.data?.tag||'')}</span>
+    ${n.lineage?`<span class="wk-v">${esc(n.lineage)}</span>`:''}`;}
+};
+
+/* ========================= render ========================= */
+let rendered=[];
+function formOf(n){return `${n.card}:${rich(n)?'rich':'compact'}`;}
+
+function buildCard(n){
+  const copy=localize(n);
+  const el=document.createElement('article');
+  const tone=n.tone||TONE[n.group];
+  el.className=`card card--${n.card}${n.card==='work'&&n.lineage?' lineage':''}${n.card==='sticky'?' tilt-'+n.tilt:''}${n.simulation?' simulation':''}${!rich(n)&&(n.card==='cluster'||n.card==='gallery')?' compact':''}`;
+  el.dataset.id=n.id; el.dataset.form=formOf(n);
+  el.style.width=size(n)[0]+'px'; el.style.minHeight=size(n)[1]+'px';
+  el.style.setProperty('--tone',`var(--${tone})`);
+  el.style.setProperty('--tone-ink',`var(--${tone}-ink)`);
+  el.style.setProperty('--tone-wash',`var(--${tone}-wash)`);
+  el.setAttribute('role','button'); el.tabIndex=0;
+  el.innerHTML=TPL[n.card](copy);
+  if(state.view==='merged'&&kids(n.id).length){
+    const b=document.createElement('button');
+    b.className='fold'; b.textContent=state.expanded.has(n.id)?'−':'+';
+    b.setAttribute('aria-label',`${state.expanded.has(n.id)?'Fold':'Unfold'} ${copy.title}`);
+    b.addEventListener('click',e=>{e.stopPropagation();toggleExpand(n.id);});
+    el.appendChild(b);
+  }
+  el.addEventListener('pointerdown',e=>{if(!e.target.closest('button,a'))startCardDrag(e,n,el);});
+  el.addEventListener('pointermove',moveCardDrag);
+  el.addEventListener('pointerup',endCardDrag);
+  el.addEventListener('pointercancel',endCardDrag);
+  el.addEventListener('click',e=>{
+    if(el.dataset.suppressClick==='1'){delete el.dataset.suppressClick;return;}
+    if(e.target.closest('a')) return;
+    if(n.card==='workspace'&&n.data?.href){window.open(n.data.href,'_blank','noopener');return;}
+    e.stopPropagation();select(n.id);
+  });
+  el.addEventListener('mouseenter',()=>{state.hovered=n.id;applyHighlight();showHoverInsight(n.id);});
+  el.addEventListener('mouseleave',()=>{if(state.hovered===n.id){state.hovered=null;applyHighlight();}hideHoverInsight();});
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.id);}});
+  return el;
+}
+
+let cardDrag=null;
+function dragMembers(id){
+  const ids=[id];
+  if(state.view!=='merged') return ids;
+  const addChildren=parent=>kids(parent).filter(visible).forEach(child=>{ids.push(child.id);addChildren(child.id);});
+  addChildren(id); return ids;
+}
+function startCardDrag(event,n,el){
+  event.stopPropagation();
+  const ids=dragMembers(n.id), start={};
+  ids.forEach(id=>{start[id]={...cur[id]};});
+  cardDrag={id:n.id,ids,start,startTarget:target(n),x:event.clientX,y:event.clientY,dx:0,dy:0,moved:false,el};
+  el.classList.add('dragging-card'); el.setPointerCapture(event.pointerId);
+}
+function moveCardDrag(event){
+  if(!cardDrag||event.currentTarget!==cardDrag.el) return;
+  cardDrag.dx=(event.clientX-cardDrag.x)/state.scale; cardDrag.dy=(event.clientY-cardDrag.y)/state.scale;
+  cardDrag.moved=cardDrag.moved||Math.abs(cardDrag.dx)+Math.abs(cardDrag.dy)>3;
+  cardDrag.ids.forEach(id=>{const p=cardDrag.start[id];cur[id]={x:p.x+cardDrag.dx,y:p.y+cardDrag.dy};});
+  paint(false);
+}
+function endCardDrag(event){
+  if(!cardDrag||event.currentTarget!==cardDrag.el) return;
+  const drag=cardDrag; cardDrag=null; drag.el.classList.remove('dragging-card');
+  if(drag.el.hasPointerCapture?.(event.pointerId)) drag.el.releasePointerCapture(event.pointerId);
+  if(!drag.moved) return;
+  drag.ids.forEach(id=>{
+    const p=drag.start[id]; state.overrides[state.view][id]=[p.x+drag.dx,p.y+drag.dy];
+  });
+  drag.el.dataset.suppressClick='1'; setTimeout(()=>delete drag.el.dataset.suppressClick,0);
+  drawMinimap();
+}
+
+function render(animate=true){
+  const vis=nodes.filter(visible), ids=new Set(vis.map(n=>n.id));
+  Object.keys(dom).forEach(id=>{if(!ids.has(id)){dom[id].remove();delete dom[id];}});
+
+  vis.forEach(n=>{
+    const existing=dom[n.id];
+    if(existing && existing.dataset.form===formOf(n)){
+      const b=existing.querySelector('.fold');
+      if(b) b.textContent=state.expanded.has(n.id)?'−':'+';
+      return;
+    }
+    const el=buildCard(n);
+    if(existing){el.style.left=existing.style.left;el.style.top=existing.style.top;existing.remove();}
+    else{
+      if(!cur[n.id]){const p=n.parent&&cur[n.parent]?cur[n.parent]:{x:target(n)[0],y:target(n)[1]};cur[n.id]={x:p.x,y:p.y};}
+      if(animate&&!reduced) el.classList.add('enter');
+    }
+    nodeLayer.appendChild(el); dom[n.id]=el;
+  });
+
+  rendered=edgeSet();
+  edgeSvg.innerHTML='';
+  const NS='http://www.w3.org/2000/svg';
+  rendered.forEach((e,i)=>{
+    const p=document.createElementNS(NS,'path');
+    p.setAttribute('class','edge'); p.setAttribute('data-type',e.type); edgeSvg.appendChild(p); e.el=p;
+    const hit=document.createElementNS(NS,'path'); hit.setAttribute('class','edge-hit');
+    hit.addEventListener('click',ev=>{ev.stopPropagation();selectEdge(i);}); edgeSvg.appendChild(hit); e.hit=hit;
+    hit.addEventListener('mouseenter',()=>{state.hoveredEdge=i;applyHighlight();});
+    hit.addEventListener('mouseleave',()=>{if(state.hoveredEdge===i){state.hoveredEdge=null;applyHighlight();}});
+    const t=document.createElementNS(NS,'text'); t.setAttribute('class','edge-label'); t.style.opacity=0;
+    t.textContent=edgeText(e); edgeSvg.appendChild(t); e.label=t;
+  });
+
+  markLayer.querySelectorAll('.mark').forEach(m=>m.style.opacity=state.view==='evolution'?1:0);
+  markLayer.querySelectorAll('.spark').forEach(m=>m.style.opacity=state.view==='merged'?1:0);
+
+  if(state.selected&&!dom[state.selected]){
+    const r=rootOf(state.selected);
+    if(dom[r]){state.selected=r;openDetail(r);} else {state.selected=null;detail.classList.remove('open');}
+  }
+
+  animate&&!reduced?tween():paint(1);
+  applyHighlight(); updateLayerCounts();
+}
+
+function edgeSet(){
+  const map=new Map();
+  for(const [a,b,type,insight] of edges){
+    const A=anchor(a),B=anchor(b);
+    if(!A||!B||A===B) continue;
+    const key=A<B?A+'|'+B:B+'|'+A;
+    if(!map.has(key)) map.set(key,{from:A,to:B,type,insight,count:0,agg:false});
+    const r=map.get(key); r.count++; if(A!==a||B!==b) r.agg=true;
+  }
+  return [...map.values()];
+}
+function pathFor(e){
+  const a=cur[e.from],b=cur[e.to]; if(!a||!b) return '';
+  const dx=b.x-a.x, dy=b.y-a.y;
+  if(Math.abs(dx)>Math.abs(dy)){const c=dx*.42;return `M${a.x} ${a.y} C${a.x+c} ${a.y} ${b.x-c} ${b.y} ${b.x} ${b.y}`;}
+  const c=dy*.42; return `M${a.x} ${a.y} C${a.x} ${a.y+c} ${b.x} ${b.y-c} ${b.x} ${b.y}`;
+}
+
+let raf=null;
+function tween(){
+  const t0=performance.now(),dur=640,from={},to={};
+  nodes.filter(visible).forEach(n=>{from[n.id]={...cur[n.id]};const [x,y]=target(n);to[n.id]={x,y};});
+  cancelAnimationFrame(raf);
+  const step=now=>{
+    const k=Math.min(1,(now-t0)/dur), e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    Object.keys(to).forEach(id=>{cur[id]={x:from[id].x+(to[id].x-from[id].x)*e,y:from[id].y+(to[id].y-from[id].y)*e};});
+    paint(0); if(k<1) raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+function paint(snap){
+  nodes.filter(visible).forEach(n=>{
+    if(snap){const [x,y]=target(n);cur[n.id]={x,y};}
+    const el=dom[n.id]; if(!el) return;
+    el.style.left=cur[n.id].x+'px'; el.style.top=cur[n.id].y+'px';
+  });
+  rendered.forEach(e=>{
+    const d=pathFor(e); e.el.setAttribute('d',d); e.hit.setAttribute('d',d);
+    const a=cur[e.from],b=cur[e.to];
+    if(a&&b){e.label.setAttribute('x',(a.x+b.x)/2);e.label.setAttribute('y',(a.y+b.y)/2-5);}
+  });
+  drawMinimap();
+}
+
+/* ========================= selection ========================= */
+function showHoverInsight(id){
+  if(state.selected||edgeNote.classList.contains('open')) return;
+  const raw=byId[id],n=localize(raw);
+  if(!n?.learned) return;
+  const tone=raw.tone||TONE[n.group],contributes=n.contributes||[];
+  hoverInsight.style.setProperty('--tone-ink',`var(--${tone}-ink)`);
+  hoverInsight.style.setProperty('--tone-wash',`var(--${tone}-wash)`);
+  hoverInsight.innerHTML=`<div class="hi-title">${esc(n.title)}<span>${ui().whatLearned}</span></div>
+    <p class="hi-learned">${esc(n.learned)}</p>
+    ${contributes.length?`<span class="hi-label">${ui().contributedTo}</span><div class="hi-tags">${contributes.map(item=>`<span>${esc(item)}</span>`).join('')}</div>`:''}`;
+  hoverInsight.classList.add('open');
+}
+function hideHoverInsight(){hoverInsight.classList.remove('open');}
+function neighbours(id){const s=new Set([id]);rendered.forEach(e=>{if(e.from===id)s.add(e.to);if(e.to===id)s.add(e.from);});return s;}
+function applyHighlight(){
+  const selected=state.selected&&dom[state.selected]?state.selected:null;
+  const hover=state.hovered&&dom[state.hovered]?state.hovered:null;
+  const focus=selected||((state.connections==='hover')?hover:null);
+  const focusedEdge=state.hoveredEdge===null?null:rendered[state.hoveredEdge];
+  const showLabels=state.connections==='always';
+  const showFocus=!!focus&&state.connections!=='off';
+  const near=focus?neighbours(focus):new Set();
+  Object.entries(dom).forEach(([id,el])=>{
+    el.classList.toggle('sel',id===selected);
+    el.classList.toggle('mute',!!selected&&!near.has(id));
+  });
+  rendered.forEach(e=>{
+    const hot=focusedEdge?e===focusedEdge:(showFocus&&(e.from===focus||e.to===focus));
+    e.el.classList.toggle('hot',hot);
+    e.el.classList.remove('mute');
+    e.el.classList.toggle('is-hidden',state.connections==='off');
+    e.hit.style.pointerEvents=state.connections==='off'?'none':'stroke';
+    e.label.style.opacity=state.connections==='off'?0:((showLabels||hot)?1:0);
+  });
+}
+function select(id){state.selected=id;hideHoverInsight();edgeNote.classList.remove('open');applyHighlight();openDetail(id);}
+function clearSelection(){state.selected=null;detail.classList.remove('open');edgeNote.classList.remove('open');hideHoverInsight();applyHighlight();}
+function connectionsOf(id){
+  const out=[];
+  for(const [a,b,type,insight] of edges){
+    if(a!==id&&b!==id) continue;
+    const other=a===id?b:a, t=anchor(other)||(state.view==='merged'?null:rootOf(other));
+    if(!t||t===id||out.some(c=>c.id===t&&c.type===type)) continue;
+    out.push({id:t,type,insight});
+  }
+  return out.slice(0,7);
+}
+function openDetail(id){
+  const raw=byId[id],n=localize(raw),conns=connectionsOf(id),arts=n.arts||[],tone=raw.tone||TONE[n.group];
+  detail.style.setProperty('--tone',`var(--${tone})`);
+  detail.style.setProperty('--tone-ink',`var(--${tone}-ink)`);
+  detail.style.setProperty('--tone-wash',`var(--${tone}-wash)`);
+  detail.innerHTML=`
+    <button class="close" aria-label="Close">×</button>
+    <div class="d-kick"><span class="dot" style="background:var(--${tone})"></span>${groupName(n.group)}</div>
+    <h2 class="d-title">${esc(n.title)}</h2>
+    ${n.tag?`<p class="d-tag">${esc(n.tag)}</p>`:''}
+    <p class="d-role">${esc(n.role)}</p>
+    ${n.question?`<div class="d-sec d-sec--question"><h3>${ui().questionTested}</h3><p class="d-insight">${esc(n.question)}</p></div>`:''}
+    ${n.learned?`<div class="d-sec"><h3>${ui().whatLearned}</h3><p class="d-learning">${esc(n.learned)}</p></div>`:''}
+    ${n.contributes?.length?`<div class="d-sec"><h3>${ui().contributedTo}</h3><ul class="d-list">${n.contributes.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}
+    ${n.carries?.length?`<div class="d-sec"><h3>${ui().whatCarries}</h3><ul class="d-list">${n.carries.map(c=>`<li>${esc(c)}</li>`).join('')}</ul></div>`:''}
+    ${conns.length?`<div class="d-sec"><h3>${ui().connections}</h3><div class="chips">${conns.map(c=>
+      `<button class="chip" data-go="${c.id}"><em>${esc(edgeText(c))}</em>${esc(localize(byId[c.id]).title)}</button>`).join('')}</div></div>`:''}
+    ${arts.length?`<div class="d-sec"><h3>${ui().artifacts}</h3><div class="arts">${arts.map(a=>a.href
+      ?`<a class="art" href="${a.href}" target="_blank" rel="noopener">${esc(a.label)}</a>`
+      :`<span class="art soft">${esc(a.label)}</span>`).join('')}</div></div>`:''}`;
+  detail.classList.add('open');
+  detail.querySelector('.close').addEventListener('click',clearSelection);
+  detail.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{select(b.dataset.go);centerOn(b.dataset.go);}));
+}
+function selectEdge(i){
+  const e=rendered[i]; if(!e) return;
+  state.selected=null; hideHoverInsight(); detail.classList.remove('open');
+  Object.values(dom).forEach(el=>{el.classList.remove('sel');el.classList.toggle('mute',el.dataset.id!==e.from&&el.dataset.id!==e.to);});
+  rendered.forEach((x,j)=>{x.el.classList.toggle('hot',j===i);x.el.classList.toggle('mute',j!==i);x.label.style.opacity=j===i?1:0;});
+  const A=localize(byId[e.from]).title,B=localize(byId[e.to]).title;
+  edgeNote.innerHTML=`<p><strong>${esc(A)}</strong> <em>${esc(edgeText(e))}</em> <strong>${esc(B)}</strong>.</p>
+    ${e.agg?`<p style="margin-top:8px;color:#918d81;font:400 10px/1.5 var(--mono)">${e.count} connection${e.count>1?'s':''} folded inside</p>`:''}
+    <button class="pill" data-open="${e.from}">Open ${esc(A)}</button>`;
+  edgeNote.classList.add('open');
+  edgeNote.querySelector('[data-open]').addEventListener('click',()=>{
+    edgeNote.classList.remove('open');
+    if(e.agg&&kids(e.from).length&&state.view==='merged') state.expanded.add(e.from);
+    render(); select(e.from);
+  });
+}
+
+/* ========================= controls ========================= */
+function toggleExpand(id){
+  state.expanded.has(id)?state.expanded.delete(id):state.expanded.add(id);
+  render();
+  if(state.expanded.has(id)) setTimeout(()=>kids(id).forEach(k=>centerOn(k.id)),380);
+}
+function setView(v){
+  if(state.view===v) return;
+  state.view=v;
+  document.querySelectorAll('.view').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  const cap=document.getElementById('caption');
+  cap.style.opacity=0; setTimeout(()=>{cap.textContent=CAPTION[state.locale][v];cap.style.opacity=1;},180);
+  render(); setTimeout(()=>fit(),30);
+}
+function applyTransform(){
+  world.style.transform=`translate(${state.pan.x}px,${state.pan.y}px) scale(${state.scale})`;
+  viewport.style.backgroundSize=`${28*state.scale}px ${28*state.scale}px`;
+  viewport.style.backgroundPosition=`${innerWidth/2+state.pan.x}px ${innerHeight/2+state.pan.y}px`;
+  document.getElementById('pct').textContent=Math.round(state.scale*100)+'%';
+  drawMinimap();
+}
+function bbox(){
+  const vis=nodes.filter(visible);
+  if(!vis.length) return {x:-100,y:-100,w:200,h:200};
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  vis.forEach(n=>{const [w,h]=size(n),[x,y]=target(n);
+    x0=Math.min(x0,x-w/2);x1=Math.max(x1,x+w/2);y0=Math.min(y0,y-h/2);y1=Math.max(y1,y+h/2);});
+  return {x:x0,y:y0,w:x1-x0,h:y1-y0};
+}
+function fit(resetLayout=false){
+  if(resetLayout){
+    state.overrides[state.view]={};
+    render(false);
+  }
+  const b=bbox(), wide=innerWidth>860;
+  const leftSafe=wide?278:36, rightSafe=wide?38:36, padY=wide?170:150;
+  const s=Math.min((innerWidth-leftSafe-rightSafe)/b.w,(innerHeight-padY)/b.h,1.05);
+  state.scale=Math.max(.26,Math.min(1,s));
+  state.pan.x=-(b.x+b.w/2)*state.scale+(leftSafe-rightSafe)/2;
+  state.pan.y=-(b.y+b.h/2)*state.scale + (wide?-10:0);
+  applyTransform();
+}
+function centerOn(id){
+  const p=cur[id]; if(!p) return;
+  const sx=p.x*state.scale+state.pan.x, sy=p.y*state.scale+state.pan.y;
+  const wide=innerWidth>860, safeOffset=wide?120:0, limX=(innerWidth-(wide?316:72))/2-90, limY=innerHeight/2-180;
+  if(Math.abs(sx-safeOffset)>limX) state.pan.x-=(sx-safeOffset-Math.sign(sx-safeOffset)*limX*.5);
+  if(Math.abs(sy)>limY) state.pan.y-=(sy-Math.sign(sy)*limY*.5);
+  applyTransform();
+}
+function zoomBy(f,mx,my){
+  const cx=innerWidth/2, cy=innerHeight/2; mx=mx??cx; my=my??cy;
+  const ns=Math.max(.26,Math.min(2.2,state.scale*f));
+  const wx=(mx-cx-state.pan.x)/state.scale, wy=(my-cy-state.pan.y)/state.scale;
+  state.scale=ns; state.pan.x=mx-cx-wx*ns; state.pan.y=my-cy-wy*ns; applyTransform();
+}
+function drawMinimap(){
+  if(innerWidth<=860) return;
+  const b=bbox(),pad=70;
+  const bx=b.x-pad,by=b.y-pad,bw=b.w+pad*2,bh=b.h+pad*2;
+  const k=Math.min(154/bw,96/bh), ox=(154-bw*k)/2, oy=(96-bh*k)/2;
+  const P=(x,y)=>[ox+(x-bx)*k,oy+(y-by)*k];
+  let out='';
+  nodes.filter(visible).forEach(n=>{
+    const p=cur[n.id]; if(!p) return;
+    const [w,h]=size(n),[x,y]=P(p.x-w/2,p.y-h/2);
+    out+=`<rect class="mm-node${state.selected===n.id?' sel':''}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(w*k).toFixed(1)}" height="${(h*k).toFixed(1)}" rx="1.5"/>`;
+  });
+  const vw=innerWidth/state.scale, vh=innerHeight/state.scale;
+  const [rx,ry]=P(-state.pan.x/state.scale-vw/2,-state.pan.y/state.scale-vh/2);
+  out+=`<rect class="mm-view" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${(vw*k).toFixed(1)}" height="${(vh*k).toFixed(1)}" rx="2"/>`;
+  mm.innerHTML=out;
+}
+function buildLayers(){
+  const list=document.getElementById('layer-list');
+  ['commitments','systems','cases','mechanisms','experiments','field','foundation'].forEach(g=>{
+    const b=document.createElement('button');
+    b.className='layer'; b.dataset.group=g;
+    b.innerHTML=`<span class="dot" style="background:var(--${TONE[g]})"></span><span data-layer-name>${groupName(g)}</span><span class="layer-count"></span>`;
+    b.addEventListener('click',()=>{
+      state.hidden.has(g)?state.hidden.delete(g):state.hidden.add(g);
+      b.classList.toggle('off',state.hidden.has(g));
+      if(state.selected&&byId[state.selected].group===g) clearSelection();
+      render();
+    });
+    list.appendChild(b);
+  });
+}
+function updateLayerCounts(){
+  document.querySelectorAll('.layer').forEach(b=>{
+    const g=b.dataset.group;
+    const name=b.querySelector('[data-layer-name]'); if(name) name.textContent=groupName(g);
+    b.querySelector('.layer-count').textContent=state.hidden.has(g)?ui().hidden:nodes.filter(n=>n.group===g&&visible(n)).length;
+  });
+}
+
+function clearCardDom(){
+  Object.values(dom).forEach(el=>el.remove());
+  Object.keys(dom).forEach(id=>delete dom[id]);
+}
+
+function syncLanguage(){
+  const copy=ui();
+  state.hovered=null; hideHoverInsight();
+  document.documentElement.lang=state.locale==='zh'?'zh-CN':'en';
+  document.title=state.locale==='zh'?'Yi Wang — 学习过程设计':'Yi Wang — Learning Process Design';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const value=copy[el.dataset.i18n]; if(value) el.textContent=value;});
+  markLayer.querySelectorAll('[data-column]').forEach(el=>{const label=copy.columns[Number(el.dataset.column)]; el.innerHTML=`${label}<span></span>`;});
+  document.getElementById('caption').textContent=CAPTION[state.locale][state.view];
+  document.querySelectorAll('.language-switch').forEach(languageSwitch=>{
+    languageSwitch.classList.toggle('zh',state.locale==='zh');
+    languageSwitch.setAttribute('aria-checked',String(state.locale==='zh'));
+    languageSwitch.setAttribute('aria-label',state.locale==='en'?'Switch to Chinese':'切换到英文');
+  });
+  clearCardDom();
+  render(false); if(state.selected) openDetail(state.selected);
+}
+
+function showGroup(group){
+  state.hidden.delete(group);
+  const button=document.querySelector(`.layer[data-group="${group}"]`); if(button) button.classList.remove('off');
+}
+
+function jumpTo(section){
+  const targets={overview:{view:'merged',id:'mission',group:'commitments'},timeline:{view:'evolution',id:'mission'},systems:{view:'full',id:'tako',group:'systems'},tutors:{view:'tutor',id:'tutor-thesis'},method:{view:'method',id:'method-thesis'},experiments:{view:'full',id:'experiments',group:'experiments'},mechanisms:{view:'full',id:'mechanisms',group:'mechanisms'},field:{view:'full',id:'field',group:'field'}};
+  const next=targets[section]; if(!next) return;
+  if(section==='overview') ['commitments','systems'].forEach(showGroup);
+  if(section==='tutors') ['cases','mechanisms','systems'].forEach(showGroup);
+  if(next.group) showGroup(next.group);
+  state.view=next.view;
+  document.querySelectorAll('.view').forEach(b=>b.classList.toggle('on',b.dataset.view===next.view));
+  document.getElementById('caption').textContent=CAPTION[state.locale][next.view];
+  render(); setTimeout(()=>{fit();if(section==='overview'||section==='method')clearSelection();else{select(next.id);centerOn(next.id);}},40);
+}
+
+/* world marks */
+COLUMNS.forEach(c=>{
+  const el=document.createElement('div');
+  el.className='mark'; el.dataset.column=COLUMNS.indexOf(c); el.style.left=c.x+'px'; el.style.top='-580px'; el.style.opacity=0;
+  el.innerHTML=`${c.label}<span></span>`; markLayer.appendChild(el);
+});
+[[-430,-420],[420,-380],[-20,520],[760,-330]].forEach(([x,y])=>{
+  const s=document.createElement('div'); s.className='spark';
+  s.style.left=x+'px'; s.style.top=y+'px'; s.textContent='✦'; markLayer.appendChild(s);
+});
+
+/* ========================= events ========================= */
+let drag=null;
+viewport.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.card')||e.target.closest('.edge-hit')) return;
+  drag={x:e.clientX,y:e.clientY,px:state.pan.x,py:state.pan.y,moved:false};
+  viewport.classList.add('dragging'); viewport.setPointerCapture(e.pointerId);
+});
+viewport.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  state.pan.x=drag.px+(e.clientX-drag.x); state.pan.y=drag.py+(e.clientY-drag.y);
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>4) drag.moved=true;
+  applyTransform();
+});
+viewport.addEventListener('pointerup',()=>{if(drag&&!drag.moved) clearSelection();drag=null;viewport.classList.remove('dragging');});
+viewport.addEventListener('pointercancel',()=>{drag=null;viewport.classList.remove('dragging');});
+viewport.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(e.ctrlKey||Math.abs(e.deltaY)>Math.abs(e.deltaX)*1.4) zoomBy(Math.exp(-e.deltaY*(e.ctrlKey?.011:.0016)),e.clientX,e.clientY);
+  else {state.pan.x-=e.deltaX;state.pan.y-=e.deltaY;applyTransform();}
+},{passive:false});
+document.querySelectorAll('.view').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+document.querySelectorAll('.nav-jump').forEach(b=>b.addEventListener('click',()=>jumpTo(b.dataset.jump)));
+document.querySelectorAll('[data-connections]').forEach(button=>button.addEventListener('click',()=>{
+  state.connections=button.dataset.connections;
+  document.querySelectorAll('[data-connections]').forEach(item=>item.classList.toggle('on',item.dataset.connections===state.connections));
+  applyHighlight();
+}));
+function setLocale(locale){
+  if(locale===state.locale) return;
+  state.locale=locale;
+  syncLanguage();
+}
+function bindLanguageSwitch(languageSwitch){
+  let languageDrag=null;
+  languageSwitch.addEventListener('pointerdown',e=>{
+    languageDrag={id:e.pointerId,startX:e.clientX,moved:false};
+    languageSwitch.classList.add('is-dragging');
+    languageSwitch.setPointerCapture(e.pointerId);
+  });
+  languageSwitch.addEventListener('pointermove',e=>{
+    if(!languageDrag||languageDrag.id!==e.pointerId) return;
+    if(Math.abs(e.clientX-languageDrag.startX)>4) languageDrag.moved=true;
+  });
+  languageSwitch.addEventListener('pointerup',e=>{
+    if(!languageDrag||languageDrag.id!==e.pointerId) return;
+    const moved=languageDrag.moved;
+    languageDrag=null;
+    languageSwitch.classList.remove('is-dragging');
+    if(languageSwitch.hasPointerCapture(e.pointerId)) languageSwitch.releasePointerCapture(e.pointerId);
+    if(!moved) return;
+    const box=languageSwitch.getBoundingClientRect();
+    languageSwitch.dataset.justDragged='true';
+    setLocale(e.clientX<box.left+box.width/2?'en':'zh');
+    setTimeout(()=>delete languageSwitch.dataset.justDragged,0);
+  });
+  languageSwitch.addEventListener('pointercancel',e=>{
+    languageDrag=null;
+    languageSwitch.classList.remove('is-dragging');
+    if(languageSwitch.hasPointerCapture(e.pointerId)) languageSwitch.releasePointerCapture(e.pointerId);
+  });
+  languageSwitch.addEventListener('click',()=>{
+    if(languageSwitch.dataset.justDragged) return;
+    setLocale(state.locale==='en'?'zh':'en');
+  });
+}
+document.querySelectorAll('.language-switch').forEach(bindLanguageSwitch);
+document.getElementById('intro-explore').addEventListener('click',()=>{
+  document.getElementById('intro').classList.add('is-dismissed');
+  setTimeout(()=>fit(true),80);
+});
+document.getElementById('sidebar-toggle').addEventListener('click',()=>{
+  const sidebar=document.getElementById('sidebar'); const collapsed=sidebar.classList.toggle('is-collapsed');
+  const button=document.getElementById('sidebar-toggle'); button.textContent=collapsed?'›':'‹';
+  button.setAttribute('aria-label',collapsed?ui().expand:ui().collapse);
+  button.title=collapsed?ui().expand:ui().collapse;
+});
+document.getElementById('zoom-in').addEventListener('click',()=>zoomBy(1.18));
+document.getElementById('zoom-out').addEventListener('click',()=>zoomBy(1/1.18));
+document.getElementById('fit').addEventListener('click',()=>fit(true));
+addEventListener('keydown',e=>{
+  if(e.key==='Escape') clearSelection();
+  if(e.key==='1') setView('merged'); if(e.key==='2') setView('full'); if(e.key==='3') setView('evolution'); if(e.key==='4') setView('tutor'); if(e.key==='5') setView('method');
+  if(e.key==='0') fit();
+  if(e.key==='+'||e.key==='=') zoomBy(1.18); if(e.key==='-') zoomBy(1/1.18);
+});
+addEventListener('resize',()=>{applyTransform();drawMinimap();});
+
+/* ========================= boot ========================= */
+buildLayers();
+nodes.forEach(n=>{const [x,y]=target(n);cur[n.id]={x,y};});
+function atlasHasVisibleCard(){
+  if(innerWidth<320||innerHeight<240||!nodeLayer.childElementCount) return false;
+  return [...nodeLayer.children].some(el=>{
+    const box=el.getBoundingClientRect();
+    const style=getComputedStyle(el);
+    return box.width>0&&box.height>0&&style.display!=='none'&&style.visibility!=='hidden'&&
+      Number(style.opacity)>0&&box.right>0&&box.bottom>0&&box.left<innerWidth&&box.top<innerHeight;
+  });
+}
+function layoutAtlas(){
+  if(innerWidth<320||innerHeight<240) return false;
+  render(false);
+  fit();
+  // Force a compositing refresh for local file tabs that were created while hidden.
+  world.style.willChange='transform';
+  requestAnimationFrame(()=>{world.style.willChange='';});
+  return true;
+}
+let rebuiltForFirstPresentation=false;
+let firstPresentationQueued=false;
+function rebuildForFirstPresentation(){
+  if(rebuiltForFirstPresentation||document.visibilityState==='hidden'||innerWidth<320||innerHeight<240) return false;
+  rebuiltForFirstPresentation=true;
+  cancelAnimationFrame(raf);
+  clearCardDom();
+  render(false);
+  fit();
+  // Recreating the card layer is the same path proven to recover it after a
+  // language switch. Reading its layout commits the new DOM before paint.
+  void nodeLayer.offsetHeight;
+  world.style.willChange='transform';
+  requestAnimationFrame(()=>{world.style.willChange='';});
+  return true;
+}
+function queueFirstPresentationRebuild(){
+  if(rebuiltForFirstPresentation||firstPresentationQueued||document.visibilityState==='hidden'||document.readyState!=='complete') return;
+  firstPresentationQueued=true;
+  // Run in a new task after load/pageshow, rather than inside the browser's
+  // initial layout pass. This mirrors the successful rebuild from user input.
+  setTimeout(()=>{
+    firstPresentationQueued=false;
+    rebuildForFirstPresentation();
+  },0);
+}
+function ensureAtlasVisible(){
+  if(document.visibilityState==='hidden') return;
+  if(!rebuiltForFirstPresentation){
+    queueFirstPresentationRebuild();
+    return;
+  }
+  if(!atlasHasVisibleCard()) layoutAtlas();
+}
+layoutAtlas();
+// A directly opened file tab may create its first card layer while the tab is still
+// hidden. Rebuild that layer once after presentation, then use geometry self-healing.
+[60,220,700].forEach(delay=>setTimeout(ensureAtlasVisible,delay));
+addEventListener('load',ensureAtlasVisible,{once:true});
+addEventListener('pageshow',ensureAtlasVisible);
+addEventListener('focus',ensureAtlasVisible);
+document.addEventListener('visibilitychange',ensureAtlasVisible);
+if('ResizeObserver' in window){
+  let lastViewport='';
+  const viewportObserver=new ResizeObserver(entries=>{
+    const box=entries[0].contentRect;
+    const viewportKey=`${Math.round(box.width)}x${Math.round(box.height)}`;
+    if(viewportKey===lastViewport) return;
+    lastViewport=viewportKey;
+    ensureAtlasVisible();
+  });
+  viewportObserver.observe(viewport);
+}
+})();
+</script>
+</body>
+</html>

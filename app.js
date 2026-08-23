@@ -1,192 +1,509 @@
+/* ------------------------------------------------------------------
+   yiyibuilds.dev — behavior
+   1. i18n        2. render       3. workbench drag       4. layers
+   All content is authored locally in content.js, so template strings
+   may contain intentional markup (<br>, entities).
+------------------------------------------------------------------ */
 (function () {
-  const data = window.YI_BUILDS;
-  const world = document.querySelector("#world");
-  const roomLabel = document.querySelector("#current-room-label");
-  const buildShelf = document.querySelector("#build-shelf");
-  const detailLayer = document.querySelector("#detail-layer");
-  const smallLayer = document.querySelector("#small-layer");
-  const aboutLayer = document.querySelector("#about-layer");
-  const threadLayer = document.querySelector("#thread-layer");
-  const thinkingObject = document.querySelector("#thinking-object");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let currentRoom = "home";
-  let moving = false;
-  let pointerStart = null;
-  let lastFocus = null;
+  "use strict";
+
+  var D = window.YI;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var lang = "en";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var wide = window.matchMedia("(min-width: 821px)");
+  var lastFocus = null;
+
+  /* t(field) -> the string for the current language */
+  function t(field) {
+    if (field == null) return "";
+    return typeof field === "string" ? field : (field[lang] || field.en || "");
+  }
+  function ui(key) { return (D.ui[lang] && D.ui[lang][key]) || D.ui.en[key] || ""; }
+
+  /* ================= artifacts =================
+     Abstract, tone-coloured. No screenshots anywhere on this site.
+     Each takes the same 200x160 box so it works small (bench) and
+     large (build block). ================================ */
+  var ART = {
+    /* Verso — a manuscript with one revision held up for review */
+    manuscript: '<svg viewBox="0 0 200 160" role="img" aria-label="Lines of a manuscript with one passage held for review">' +
+      '<g stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round" opacity=".28">' +
+      '<path d="M32 30h96M32 42h116M32 54h74"/><path d="M32 106h116M32 118h88M32 130h104"/></g>' +
+      '<rect x="26" y="64" width="130" height="30" rx="6" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.4"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round"><path d="M36 74h92M36 84h56"/></g>' +
+      '<circle cx="168" cy="79" r="13" fill="var(--tone-ink)"/>' +
+      '<path d="M162 79l4.5 4.5L175 75" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>',
+
+    /* Coach Presence — the line between two sessions */
+    throughline: '<svg viewBox="0 0 200 160" role="img" aria-label="A line running between two sessions with checkpoints along it">' +
+      '<path d="M24 80h152" stroke="var(--tone-ink)" stroke-width="2" stroke-dasharray="5 7" opacity=".45"/>' +
+      '<circle cx="30" cy="80" r="13" fill="var(--tone-ink)"/><circle cx="170" cy="80" r="13" fill="var(--tone-ink)"/>' +
+      '<g fill="#fff" stroke="var(--tone-ink)" stroke-width="2.4">' +
+      '<circle cx="72" cy="80" r="8"/><circle cx="100" cy="80" r="8"/><circle cx="128" cy="80" r="8"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".6">' +
+      '<path d="M72 62v-12M100 62v-20M128 62v-12"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round" opacity=".3">' +
+      '<path d="M64 108h16M92 108h16M120 108h16M60 120h24M88 120h24M116 120h24"/></g>' +
+      '</svg>',
+
+    /* Omniverse — prose and structure, edits flowing both ways */
+    textgraph: '<svg viewBox="0 0 200 160" role="img" aria-label="A column of prose beside nested structure, with edits flowing both ways">' +
+      '<rect x="18" y="26" width="66" height="108" rx="7" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".35">' +
+      '<path d="M28 42h46M28 52h38M28 62h46M28 78h30M28 96h46M28 106h34M28 116h42"/></g>' +
+      '<rect x="116" y="26" width="66" height="108" rx="7" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2"/>' +
+      '<rect x="126" y="38" width="46" height="26" rx="5" fill="var(--tone)" opacity=".5"/>' +
+      '<rect x="126" y="72" width="30" height="22" rx="5" fill="var(--tone)" opacity=".32"/>' +
+      '<rect x="126" y="102" width="46" height="20" rx="5" fill="var(--tone)" opacity=".32"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M92 68h16M104 64l5 4-5 4"/><path d="M108 96H92M96 92l-5 4 5 4"/></g>' +
+      '</svg>',
+
+    /* Tako — a conversation that hardens into a shareable object */
+    artifactcard: '<svg viewBox="0 0 200 160" role="img" aria-label="A speech bubble becoming a solid, shareable card">' +
+      '<path d="M22 30h72a7 7 0 017 7v40a7 7 0 01-7 7H44l-14 14V84h-8a7 7 0 01-7-7V37a7 7 0 017-7z" ' +
+      'fill="none" stroke="var(--tone-ink)" stroke-width="2.2" stroke-dasharray="6 5" opacity=".65"/>' +
+      '<rect x="94" y="52" width="82" height="88" rx="9" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.6"/>' +
+      '<rect x="94" y="52" width="82" height="20" rx="9" fill="var(--tone)" opacity=".55"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round" opacity=".35">' +
+      '<path d="M106 88h58M106 100h44M106 112h52"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M150 30h22v22"/><path d="M172 30l-22 22"/></g>' +
+      '</svg>',
+
+    /* YouTube Sensei — footage, one segment pulled out and worked on */
+    filmstrip: '<svg viewBox="0 0 200 160" role="img" aria-label="A strip of footage with one segment pulled out for practice">' +
+      '<rect x="16" y="34" width="168" height="46" rx="6" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2"/>' +
+      '<g fill="var(--tone)" opacity=".3"><rect x="24" y="42" width="30" height="30" rx="3"/>' +
+      '<rect x="98" y="42" width="30" height="30" rx="3"/><rect x="136" y="42" width="30" height="30" rx="3"/></g>' +
+      '<rect x="60" y="38" width="34" height="38" rx="4" fill="var(--tone-ink)"/>' +
+      '<path d="M72 50l12 7-12 7z" fill="#fff"/>' +
+      '<path d="M77 84v14" stroke="var(--tone-ink)" stroke-width="2.4" stroke-dasharray="4 4"/>' +
+      '<rect x="30" y="100" width="140" height="38" rx="7" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.4"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="3" stroke-linecap="round" opacity=".35">' +
+      '<path d="M42 112h64M42 124h96"/></g>' +
+      '<circle cx="120" cy="112" r="4.5" fill="var(--tone-ink)"/>' +
+      '</svg>',
+
+    /* Pedagogy Map — methods laid side by side to be compared */
+    tiles: '<svg viewBox="0 0 200 160" role="img" aria-label="Teaching methods laid side by side as comparable tiles">' +
+      '<g fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2">' +
+      '<rect x="20" y="24" width="48" height="36" rx="5"/><rect x="76" y="24" width="48" height="36" rx="5"/>' +
+      '<rect x="132" y="24" width="48" height="36" rx="5"/><rect x="20" y="68" width="48" height="36" rx="5"/>' +
+      '<rect x="76" y="68" width="48" height="36" rx="5"/><rect x="132" y="68" width="48" height="36" rx="5"/>' +
+      '<rect x="20" y="112" width="48" height="30" rx="5"/><rect x="76" y="112" width="48" height="30" rx="5"/>' +
+      '<rect x="132" y="112" width="48" height="30" rx="5"/></g>' +
+      '<g fill="var(--tone)"><rect x="26" y="32" width="26" height="6" rx="3" opacity=".7"/>' +
+      '<rect x="82" y="32" width="34" height="6" rx="3" opacity=".45"/><rect x="138" y="32" width="18" height="6" rx="3" opacity=".8"/>' +
+      '<rect x="26" y="76" width="34" height="6" rx="3" opacity=".5"/><rect x="82" y="76" width="20" height="6" rx="3" opacity=".85"/>' +
+      '<rect x="138" y="76" width="30" height="6" rx="3" opacity=".4"/></g>' +
+      '<rect x="74" y="66" width="52" height="40" rx="6" fill="none" stroke="var(--tone-ink)" stroke-width="3"/>' +
+      '</svg>',
+
+    /* Paper → Intervention — a page turned into runnable steps */
+    pagesteps: '<svg viewBox="0 0 200 160" role="img" aria-label="A research page turned into a sequence of runnable steps">' +
+      '<path d="M22 22h52l14 14v102H22z" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<path d="M74 22v14h14" fill="none" stroke="var(--tone-ink)" stroke-width="2.2" stroke-linejoin="round"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" stroke-linecap="round" opacity=".33">' +
+      '<path d="M32 52h44M32 62h36M32 72h44M32 88h28M32 104h44M32 114h32"/></g>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M98 80h16M109 75l6 5-6 5"/></g>' +
+      '<g fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2">' +
+      '<rect x="122" y="34" width="58" height="26" rx="6"/><rect x="122" y="68" width="58" height="26" rx="6"/>' +
+      '<rect x="122" y="102" width="58" height="26" rx="6"/></g>' +
+      '<g fill="var(--tone-ink)"><circle cx="134" cy="47" r="4"/><circle cx="134" cy="81" r="4"/><circle cx="134" cy="115" r="4"/></g>' +
+      '<g stroke="var(--tone)" stroke-width="4" stroke-linecap="round"><path d="M146 47h22M146 81h16M146 115h24"/></g>' +
+      '</svg>',
+
+    /* History Timeline — time as something you can move through */
+    timeline: '<svg viewBox="0 0 200 160" role="img" aria-label="A timeline with a handle that can be moved through time">' +
+      '<path d="M20 96h160" stroke="var(--tone-ink)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.4" stroke-linecap="round" opacity=".45">' +
+      '<path d="M34 96V74M52 96V84M70 96V66M88 96V84M106 96V56M124 96V82M142 96V70M160 96V84M176 96V78"/></g>' +
+      '<g fill="var(--tone)" opacity=".55"><circle cx="70" cy="62" r="5"/><circle cx="106" cy="52" r="6"/><circle cx="142" cy="66" r="5"/></g>' +
+      '<rect x="96" y="88" width="20" height="16" rx="5" fill="var(--tone-ink)"/>' +
+      '<path d="M106 110v14" stroke="var(--tone-ink)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<g stroke="var(--tone-ink)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7">' +
+      '<path d="M78 132h-14M69 127l-5 5 5 5"/><path d="M134 132h14M143 127l5 5-5 5"/></g>' +
+      '</svg>'
+  };
+  function art(key) { return ART[key] || ""; }
+
+  /* ================= bench layout =================
+     Hand-placed, as fractions of the free space, so nothing can ever
+     fall outside the table at any viewport width. ================= */
+  var BENCH = [
+    { ref: "build:verso",              fx: .02, fy: .04, w: 170, tilt: -2.5 },
+    { ref: "build:tako",               fx: .30, fy: .00, w: 152, tilt:  1.8 },
+    { ref: "build:sensei",             fx: .58, fy: .08, w: 158, tilt: -1.4 },
+    { ref: "build:omniverse",          fx: .90, fy: .00, w: 172, tilt:  2.2 },
+    { ref: "build:coach",              fx: .76, fy: .62, w: 160, tilt: -1.8 },
+    { ref: "small:pedagogy-map",       fx: .03, fy: .74, w: 142, tilt:  1.5 },
+    { ref: "small:paper-intervention", fx: .28, fy: .95, w: 152, tilt: -2.0 },
+    { ref: "small:history-timeline",   fx: .52, fy: .72, w: 146, tilt:  1.2 }
+  ];
+
+  function lookup(ref) {
+    var p = ref.split(":"), kind = p[0], id = p[1], i;
+    var pool = kind === "build" ? D.builds : D.smallThings;
+    for (i = 0; i < pool.length; i++) if (pool[i].id === id) return { kind: kind, item: pool[i] };
+    return null;
+  }
+
+  /* ================= render =================
+     Every section is optional: each page carries only the hosts it
+     needs, so every render function no-ops when its host is absent. */
+
+  function renderBench() {
+    var host = $("#bench-items"); if (!host) return;
+    host.innerHTML = BENCH.map(function (slot) {
+      var hit = lookup(slot.ref); if (!hit) return "";
+      var it = hit.item;
+      var tone = it.tone || "blue";
+      var title = hit.kind === "build" ? it.title : t(it.title);
+      var kind = hit.kind === "build" ? t(it.kind) : ui("benchKind");
+      return '<li data-slot="' + slot.ref + '">' +
+        '<button class="obj" type="button" data-tone="' + tone + '" data-open="' + slot.ref + '"' +
+        ' style="--w:' + slot.w + 'px;--tilt:' + slot.tilt + 'deg">' +
+        '<span class="obj-art" aria-hidden="true">' + art(it.artifact) + '</span>' +
+        '<span class="obj-kind">' + kind + '</span>' +
+        '<span class="obj-title">' + title + '</span>' +
+        '<span class="obj-open">' + ui("openObject") + '</span>' +
+        '</button></li>';
+    }).join("");
+    layoutBench();
+  }
+
+  function layoutBench() {
+    var bench = $("#bench");
+    if (!bench || !wide.matches) return;
+    var bw = bench.clientWidth, bh = bench.clientHeight;
+    $$("#bench-items > li").forEach(function (li, i) {
+      var slot = BENCH[i]; if (!slot) return;
+      var ow = li.offsetWidth, oh = li.offsetHeight;
+      li.style.left = Math.round(slot.fx * Math.max(0, bw - ow)) + "px";
+      li.style.top = Math.round(slot.fy * Math.max(0, bh - oh)) + "px";
+    });
+  }
+
+  function stateChip(state) {
+    if (!state) return "";
+    var key = { live: "stateLive", preview: "statePreview", source: "stateSource",
+                building: "stateBuilding", notpublic: "stateNotpublic" }[state];
+    return '<span class="state" data-state="' + state + '">' + ui(key) + "</span>";
+  }
+
+  /* a jump list at the top of /work — the whole page at a glance */
+  function renderWorkIndex() {
+    var host = $("#work-index"); if (!host) return;
+    host.innerHTML = D.builds.map(function (b) {
+      return '<li><a href="#' + b.id + '" data-tone="' + b.tone + '">' +
+        '<span class="wi-idx">' + b.index + "</span>" + b.title + "</a></li>";
+    }).join("");
+  }
 
   function renderBuilds() {
-    buildShelf.innerHTML = data.builds.map((build) => `
-      <button class="build-object" type="button" data-build="${build.id}" data-color="${build.color}">
-        <small>${build.index}<br>${build.type}</small>
-        <strong>${build.title}</strong>
-        <p>${build.question}</p>
-        <em>UNFOLD OBJECT +</em>
-        <i class="object-art" aria-hidden="true"></i>
-      </button>
-    `).join("");
+    var host = $("#build-list"); if (!host) return;
+    host.innerHTML = D.builds.map(function (b) {
+      return '<article class="build" id="' + b.id + '" data-tone="' + b.tone + '">' +
+        '<div class="build-visual" aria-hidden="true">' + art(b.artifact) + '</div>' +
+        '<div class="build-text">' +
+          '<div class="build-meta"><span class="idx">' + b.index + '</span><span class="kind">' + t(b.kind) + '</span></div>' +
+          '<p class="build-name"><a class="build-anchor" href="#' + b.id + '" title="' + ui("permalink") + '">' +
+            b.title + '<span aria-hidden="true">#</span></a></p>' +
+          '<h2 class="build-q">' + t(b.question) + '</h2>' +
+          '<div class="build-secs">' +
+            sec("labelFriction", t(b.friction)) +
+            sec("labelBuilt", t(b.built)) +
+            sec("labelLearned", t(b.learned), "learned") +
+          '</div>' +
+          '<div class="chips">' + b.tags.map(function (x) { return "<span>" + t(x) + "</span>"; }).join("") + '</div>' +
+          '<div class="build-links">' + b.links.map(buildLink).join("") + '</div>' +
+        '</div></article>';
+    }).join("");
   }
 
-  function goTo(roomName) {
-    const room = data.rooms[roomName];
-    if (!room || roomName === currentRoom || moving || hasOpenLayer()) return;
-    moving = true;
-    world.classList.add("is-moving");
-    document.querySelector(`[data-room="${currentRoom}"]`).classList.remove("is-current");
-    currentRoom = roomName;
-    document.body.dataset.room = roomName;
-    roomLabel.textContent = room.label;
-    world.style.transform = `translate3d(${-room.x * 100}vw, ${-room.y * 100}svh, 0)`;
-    document.querySelector(`[data-room="${currentRoom}"]`).classList.add("is-current");
-    document.querySelectorAll("[data-map-room]").forEach((button) => {
-      button.classList.toggle("is-active", button.dataset.mapRoom === currentRoom);
-    });
-    window.setTimeout(() => {
-      moving = false;
-      world.classList.remove("is-moving");
-    }, reducedMotion.matches ? 20 : 920);
+  function buildLink(l) {
+    if (!l.href) return stateChip(l.state);
+    return '<a class="cta" href="' + l.href + '" target="_blank" rel="noopener">' + t(l.label) +
+           ' <span aria-hidden="true">↗</span></a>' + stateChip(l.state);
   }
 
-  function hasOpenLayer() {
-    return [detailLayer, smallLayer, aboutLayer, threadLayer].some((layer) => !layer.hidden);
+  function sec(labelKey, body, mod) {
+    return '<div class="build-sec' + (mod ? " build-sec--" + mod : "") + '">' +
+      "<h3>" + ui(labelKey) + "</h3><p>" + body + "</p></div>";
   }
 
+  function renderSmall() {
+    var host = $("#small-grid"); if (!host) return;
+    host.innerHTML = D.smallThings.map(function (s) {
+      return '<li><article class="small-card" data-tone="' + s.tone + '">' +
+        '<div class="small-art" aria-hidden="true">' + art(s.artifact) + '</div>' +
+        "<h3>" + t(s.title) + "</h3><p>" + t(s.note) + "</p>" +
+        (s.href ? '<a class="small-link" href="' + s.href + '" target="_blank" rel="noopener">' +
+                  ui("viewSource") + ' <span aria-hidden="true">↗</span></a>' : "") +
+        "</article></li>";
+    }).join("");
+  }
+
+  function renderSystems() {
+    var host = $("#system-row"); if (!host) return;
+    host.innerHTML = D.systems.map(function (s) {
+      var inner = "<h3>" + s.title + (s.href ? ' <span class="sys-arrow" aria-hidden="true">↗</span>' : "") +
+        "</h3><p>" + t(s.note) + "</p>" +
+        '<span class="system-cta">' + stateChip(s.state) + "</span>";
+      return "<li>" + (s.href
+        ? '<a class="system" href="' + s.href + '" target="_blank" rel="noopener">' + inner + "</a>"
+        : '<div class="system">' + inner + "</div>") + "</li>";
+    }).join("");
+  }
+
+  function renderThreads() {
+    var host = $("#thread-list"); if (!host) return;
+    host.innerHTML = D.threads.map(function (th) {
+      return '<li><button class="thread-btn" type="button" data-thread="' + th.id + '">' +
+        '<span class="n">' + th.number + '</span>' +
+        '<span class="t">' + t(th.short) + '</span>' +
+        '<span class="go">' + ui("labelThread") + "</span></button></li>";
+    }).join("");
+  }
+
+  function renderElsewhere() {
+    var host = $("#channel-collage"); if (!host) return;
+    host.innerHTML = D.elsewhere.map(function (c) {
+      /* the size hint has to sit on the grid item (the li), not the card */
+      var size = c.size ? ' data-size="' + c.size + '"' : "";
+      var body = "<small>" + t(c.channel) + "</small>" +
+        (c.signal ? '<span class="signal">' + c.signal + "</span>" : "") +
+        "<strong>" + t(c.label) + "</strong>" +
+        "<em>" + (c.href ? t(c.meta) + " ↗" : ui("soon")) + "</em>";
+      return "<li" + size + ">" + (c.href
+        ? '<a class="channel" href="' + c.href + '" target="_blank" rel="noopener">' + body + "</a>"
+        : '<div class="channel is-soon">' + body + "</div>") + "</li>";
+    }).join("");
+  }
+
+  function renderTalks() {
+    var host = $("#talk-list"); if (!host) return;
+    host.innerHTML = D.talks.map(function (k) {
+      return '<li class="talk"><h3>' + t(k.venue) + "</h3><p>" + t(k.note) + "</p></li>";
+    }).join("");
+  }
+
+  function renderAll() {
+    renderBench(); renderWorkIndex(); renderBuilds(); renderSmall();
+    renderSystems(); renderThreads(); renderElsewhere(); renderTalks();
+  }
+
+  /* ================= i18n ================= */
+  function applyLang(next) {
+    lang = next === "zh" ? "zh" : "en";
+    document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
+    try { localStorage.setItem("yiLang", lang); } catch (e) {}
+    $$("[data-i18n]").forEach(function (el) { el.textContent = ui(el.dataset.i18n); });
+    $$("[data-i18n-html]").forEach(function (el) { el.innerHTML = ui(el.dataset.i18nHtml); });
+    renderAll();
+  }
+
+  function initialLang() {
+    var stored = null;
+    try { stored = localStorage.getItem("yiLang"); } catch (e) {}
+    if (stored === "en" || stored === "zh") return stored;
+    return (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+  }
+
+  /* ================= layers ================= */
   function openLayer(layer, trigger) {
+    if (!layer) return;
     lastFocus = trigger || document.activeElement;
     layer.hidden = false;
     document.body.classList.add("layer-open");
-    const close = layer.querySelector("[data-close-detail], [data-close-small], [data-close-about], [data-close-thread]");
-    if (close) window.setTimeout(() => close.focus(), 20);
+    var close = layer.querySelector(".sheet-close");
+    if (close) window.setTimeout(function () { close.focus(); }, 20);
   }
-
-  function closeLayer(layer) {
-    layer.hidden = true;
+  function closeLayers() {
+    $$(".layer").forEach(function (l) { l.hidden = true; });
     document.body.classList.remove("layer-open");
-    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
+  function anyLayerOpen() { return $$(".layer").some(function (l) { return !l.hidden; }); }
 
-  function openBuild(id, trigger) {
-    const build = data.builds.find((item) => item.id === id);
-    if (!build) return;
-    document.querySelector("#detail-index").textContent = build.index;
-    document.querySelector("#detail-title").textContent = build.title;
-    document.querySelector("#detail-question").textContent = build.question;
-    document.querySelector("#detail-description").textContent = build.description;
-    document.querySelector("#detail-tags").innerHTML = build.tags.map((tag) => `<span>${tag}</span>`).join("");
-    const artifact = document.querySelector("#detail-artifact");
-    artifact.dataset.color = build.color;
-    const link = document.querySelector("#detail-link");
-    link.href = build.link;
-    link.target = "_blank";
-    link.rel = "noopener";
-    link.innerHTML = `${build.cta} <span>↗</span>`;
-    openLayer(detailLayer, trigger);
+  function openRef(ref, trigger) {
+    var layer = $("#detail-layer"); if (!layer) return;
+    var hit = lookup(ref); if (!hit) return;
+    var it = hit.item, body = $("#detail-body");
+    if (hit.kind === "build") {
+      body.parentNode.dataset.tone = it.tone;
+      body.innerHTML = '<p class="eyebrow">' + t(it.kind) + " · " + it.index + "</p>" +
+        '<div class="d-art" aria-hidden="true">' + art(it.artifact) + "</div>" +
+        '<h2 id="detail-title">' + it.title + "</h2>" +
+        '<p class="d-q">' + t(it.question) + "</p>" +
+        '<div class="build-secs">' + sec("labelFriction", t(it.friction)) +
+          sec("labelBuilt", t(it.built)) + sec("labelLearned", t(it.learned), "learned") + "</div>" +
+        '<div class="chips">' + it.tags.map(function (x) { return "<span>" + t(x) + "</span>"; }).join("") + "</div>" +
+        '<div class="build-links">' + it.links.map(buildLink).join("") +
+          '<a class="cta cta-ghost" href="' + pageHref("work") + "#" + it.id + '">' +
+          ui("doorWorkCta") + ' <span aria-hidden="true">→</span></a></div>';
+    } else {
+      body.parentNode.dataset.tone = it.tone;
+      body.innerHTML = '<p class="eyebrow">' + ui("smallEyebrow") + "</p>" +
+        '<div class="d-art" aria-hidden="true">' + art(it.artifact) + "</div>" +
+        '<h2 id="detail-title">' + t(it.title) + "</h2>" +
+        "<p>" + t(it.note) + "</p>" +
+        '<div class="build-links">' +
+        (it.href ? '<a class="cta" href="' + it.href + '" target="_blank" rel="noopener">' +
+                   ui("viewSource") + ' <span aria-hidden="true">↗</span></a>' : "") +
+        '<a class="cta cta-ghost" href="' + pageHref("work") + '#small">' +
+        ui("doorWorkCta") + ' <span aria-hidden="true">→</span></a></div>';
+    }
+    openLayer(layer, trigger);
   }
 
   function openThread(id, trigger) {
-    const thread = data.threads[id];
-    if (!thread) return;
-    document.querySelector("#thread-number").textContent = thread.number;
-    document.querySelector("#thread-title").textContent = thread.title;
-    document.querySelector("#thread-copy").textContent = thread.copy;
-    document.querySelector("#thread-questions").innerHTML = thread.questions.map((question) => `<span>${question}</span>`).join("");
-    openLayer(threadLayer, trigger);
+    var layer = $("#thread-layer"); if (!layer) return;
+    var th = null, i;
+    for (i = 0; i < D.threads.length; i++) if (D.threads[i].id === id) th = D.threads[i];
+    if (!th) return;
+    $("#thread-body").innerHTML = '<p class="eyebrow">' + ui("threadsEyebrow") + " · " + th.number + "</p>" +
+      '<h2 id="thread-title">' + t(th.title) + "</h2>" +
+      "<p>" + t(th.copy) + "</p>" +
+      '<ul class="q-list">' + th.questions.map(function (q) { return "<li>" + t(q) + "</li>"; }).join("") + "</ul>";
+    openLayer(layer, trigger);
   }
 
-  function directionFromHome(dx, dy) {
-    if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? "think" : "make";
-    return dy > 0 ? "share" : "now";
-  }
+  /* ================= workbench drag =================
+     Tactile only. Never captures wheel; never navigates. ========== */
+  var drag = null;
 
-  function handleDirectionalInput(dx, dy, target) {
-    if (moving || hasOpenLayer()) return false;
-    if (currentRoom === "home") {
-      goTo(directionFromHome(dx, dy));
-      return true;
-    }
-    if (currentRoom === "make" && dx > 0) { goTo("home"); return true; }
-    if (currentRoom === "think" && dx < 0) { goTo("home"); return true; }
-    if (currentRoom === "now" && dy > 0) {
-      const shell = target.closest?.(".room-shell");
-      if (!shell || shell.scrollTop + shell.clientHeight >= shell.scrollHeight - 2) { goTo("home"); return true; }
-    }
-    if (currentRoom === "share" && dy < 0) {
-      const shell = target.closest?.(".room-shell");
-      if (!shell || shell.scrollTop <= 2) { goTo("home"); return true; }
-    }
-    return false;
-  }
-
-  document.addEventListener("click", (event) => {
-    const go = event.target.closest("[data-go]");
-    if (go) goTo(go.dataset.go);
-
-    const build = event.target.closest("[data-build]");
-    if (build) openBuild(build.dataset.build, build);
-
-    const thread = event.target.closest("[data-thread]");
-    if (thread) openThread(thread.dataset.thread, thread);
-
-    if (event.target.closest("[data-open-small]")) openLayer(smallLayer, event.target.closest("[data-open-small]"));
-    if (event.target.closest("[data-open-about]")) openLayer(aboutLayer, event.target.closest("[data-open-about]"));
-    if (event.target.closest("[data-close-detail]")) closeLayer(detailLayer);
-    if (event.target.closest("[data-close-small]")) closeLayer(smallLayer);
-    if (event.target.closest("[data-close-about]")) closeLayer(aboutLayer);
-    if (event.target.closest("[data-close-thread]")) closeLayer(threadLayer);
-  });
-
-  document.querySelectorAll("[data-idea]").forEach((button) => {
-    const setIdea = () => { thinkingObject.dataset.mode = button.dataset.idea; };
-    button.addEventListener("mouseenter", setIdea);
-    button.addEventListener("focus", setIdea);
-  });
-
-  window.addEventListener("wheel", (event) => {
-    const dx = Math.abs(event.deltaX) > 10 ? event.deltaX : 0;
-    const dy = Math.abs(event.deltaY) > 10 ? event.deltaY : 0;
-    if (!dx && !dy) return;
-    if (handleDirectionalInput(dx, dy, event.target)) event.preventDefault();
-  }, { passive: false });
-
-  window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      const open = [detailLayer, smallLayer, aboutLayer, threadLayer].find((layer) => !layer.hidden);
-      if (open) closeLayer(open);
-      else if (currentRoom !== "home") goTo("home");
-      return;
-    }
-    if (hasOpenLayer() || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
-    const directions = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1]
+  function onPointerDown(e) {
+    if (!wide.matches) return;
+    var obj = e.target.closest(".obj"); if (!obj) return;
+    var li = obj.parentNode, bench = $("#bench");
+    drag = {
+      li: li, obj: obj, id: e.pointerId, moved: false,
+      sx: e.clientX, sy: e.clientY,
+      ox: li.offsetLeft, oy: li.offsetTop,
+      maxX: bench.clientWidth - li.offsetWidth,
+      maxY: bench.clientHeight - li.offsetHeight
     };
-    if (directions[event.key]) {
-      const [dx, dy] = directions[event.key];
-      if (handleDirectionalInput(dx, dy, document.body)) event.preventDefault();
+    obj.setPointerCapture(e.pointerId);
+  }
+
+  function onPointerMove(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;   /* click vs drag */
+    if (!drag.moved) { drag.moved = true; drag.li.classList.add("is-dragging"); }
+    e.preventDefault();
+    drag.li.style.left = Math.min(Math.max(0, drag.ox + dx), Math.max(0, drag.maxX)) + "px";
+    drag.li.style.top = Math.min(Math.max(0, drag.oy + dy), Math.max(0, drag.maxY)) + "px";
+  }
+
+  function onPointerUp(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    var moved = drag.moved;
+    drag.li.classList.remove("is-dragging");
+    try { drag.obj.releasePointerCapture(e.pointerId); } catch (err) {}
+    drag = null;
+    if (moved) {                     /* swallow the click that follows a drag */
+      var swallow = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+      window.addEventListener("click", swallow, { capture: true, once: true });
+      window.setTimeout(function () { window.removeEventListener("click", swallow, true); }, 0);
     }
-  });
+  }
 
-  window.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "mouse") return;
-    pointerStart = { x: event.clientX, y: event.clientY };
-  }, { passive: true });
+  /* ================= routing =================
+     Production runs on Vercel with cleanUrls, so /work and /elsewhere
+     are extensionless. A plain local file server has neither, so the
+     same hrefs are rewritten to their real filenames for preview. */
+  var LOCAL = location.protocol === "file:" ||
+              /^(localhost|127\.|0\.0\.0\.0|\[::1\]|::1)/.test(location.hostname);
+  var PAGES = { work: "/work.html", elsewhere: "/elsewhere.html", atlas: "/atlas/" };
 
-  window.addEventListener("pointerup", (event) => {
-    if (!pointerStart || event.pointerType === "mouse") return;
-    const dx = pointerStart.x - event.clientX;
-    const dy = pointerStart.y - event.clientY;
-    pointerStart = null;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 52) return;
-    handleDirectionalInput(dx, dy, event.target);
-  }, { passive: true });
+  function pageHref(name) {
+    return LOCAL ? (PAGES[name] || "/") : "/" + name;
+  }
 
-  if (window.location.protocol === "file:") {
-    document.querySelectorAll('a[href="/portfolio/"]').forEach((link) => {
-      link.href = "../yi-portfolio-site/index.html";
+  function fixLocalLinks() {
+    if (!LOCAL) return;
+    $$("[data-page]").forEach(function (a) {
+      var target = PAGES[a.dataset.page];
+      if (!target) return;
+      var hash = a.getAttribute("href").split("#")[1];
+      a.href = target + (hash ? "#" + hash : "");
     });
   }
 
-  renderBuilds();
-  document.body.dataset.room = currentRoom;
+  function markCurrentPage() {
+    var id = document.body.dataset.pageId;
+    $$(".nav-page").forEach(function (a) {
+      if (a.dataset.page === id) a.setAttribute("aria-current", "page");
+    });
+  }
+
+  /* content is rendered by JS, so a #build hash has nothing to scroll to
+     until after the first render — do it once, manually. */
+  function honourHash() {
+    var id = (location.hash || "").slice(1);
+    if (!id) return;
+    /* jump, never glide: a deep link should land where it was asked to,
+       and a smooth scroll started before the display font loads gets
+       cancelled by the reflow when it does. */
+    var jump = function () {
+      var el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: "start", behavior: "auto" });
+    };
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(function () { window.setTimeout(jump, 30); });
+    } else {
+      window.setTimeout(jump, 140);
+    }
+    window.addEventListener("load", function () { window.setTimeout(jump, 60); });
+  }
+
+  /* ================= wire up ================= */
+  document.addEventListener("click", function (e) {
+    var open = e.target.closest("[data-open]");
+    if (open) { openRef(open.dataset.open, open); return; }
+
+    var th = e.target.closest("[data-thread]");
+    if (th) { openThread(th.dataset.thread, th); return; }
+
+    if (e.target.closest("[data-open-about]")) { openLayer($("#about-layer"), e.target.closest("[data-open-about]")); return; }
+    if (e.target.closest("[data-close]")) { closeLayers(); return; }
+    if (e.target.closest("[data-lang-toggle]")) { applyLang(lang === "en" ? "zh" : "en"); }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && anyLayerOpen()) closeLayers();
+  });
+
+  var bench = $("#bench");
+  if (bench) {
+    bench.addEventListener("pointerdown", onPointerDown);
+    bench.addEventListener("pointermove", onPointerMove);
+    bench.addEventListener("pointerup", onPointerUp);
+    bench.addEventListener("pointercancel", onPointerUp);
+
+    var resizeTimer;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(layoutBench, 140);
+    });
+    if (reduced.addEventListener) reduced.addEventListener("change", layoutBench);
+    window.addEventListener("load", layoutBench);
+  }
+
+  if (D.eduAiBuildersUrl) {
+    $$("#door-eab").forEach(function (a) { a.href = D.eduAiBuildersUrl; });
+  }
+
+  applyLang(initialLang());
+  fixLocalLinks();
+  markCurrentPage();
+  honourHash();
 })();

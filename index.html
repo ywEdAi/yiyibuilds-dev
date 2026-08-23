@@ -2,231 +2,151 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Yi's personal studio — a playful map of things she makes, thinks about, and shares.">
-  <meta name="theme-color" content="#f4efe6">
-  <title>Yi Builds — choose a direction</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Yi Wang's personal studio — products, experiments, and systems for learning with AI.">
+  <meta name="theme-color" content="#fcfaf4">
+  <title>Yi Builds — things I make to understand how people learn</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600&family=Unbounded:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script src="content.js" defer></script>
-  <script src="app.js" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css?v=8">
+  <script src="/content.js?v=8" defer></script>
+  <script src="/app.js?v=8" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#room-home">Skip to the studio</a>
+<body data-page-id="home">
+  <a class="skip-link" href="#threads" data-i18n="skip">Skip to the content</a>
 
   <header class="chrome">
-    <button class="brand" type="button" data-go="home" aria-label="Return to the center of Yi Builds">
-      <span class="brand-face">YI</span>
-      <span class="brand-copy">BUILDS<br><small>PERSONAL STUDIO</small></span>
-    </button>
-
-    <div class="room-title" aria-live="polite">
-      <span>YOU ARE IN</span>
-      <strong id="current-room-label">THE FOYER</strong>
-    </div>
-
-    <nav class="top-links" aria-label="Utility navigation">
-      <button type="button" data-open-about>About Yi</button>
-      <a href="/portfolio/">Practice Atlas ↗</a>
+    <a class="brand" href="/">
+      <span class="brand-mark">YI</span>
+      <span class="brand-copy">BUILDS<small data-i18n="brandSub">PERSONAL STUDIO</small></span>
+    </a>
+    <nav class="chrome-nav" aria-label="Main">
+      <a class="nav-page" href="/work" data-page="work" data-i18n="navWork">Work</a>
+      <a class="nav-page" href="/atlas" data-page="atlas" data-i18n="navAtlas">Atlas</a>
+      <a class="nav-page" href="/elsewhere" data-page="elsewhere" data-i18n="navElsewhere">Elsewhere</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button type="button" data-open-about data-i18n="navAbout">About</button>
+      <button class="lang-toggle" type="button" data-lang-toggle data-i18n="langLabel">中文</button>
     </nav>
   </header>
 
-  <main class="viewport" id="main">
-    <div class="world" id="world">
-      <section class="room room-now" id="room-now" data-room="now" aria-labelledby="now-title">
-        <div class="room-shell">
-          <div class="room-meta"><span>ROOM 01</span><span>LIVE QUESTIONS</span></div>
-          <div class="now-layout">
-            <div class="now-heading">
-              <p class="eyebrow">CURRENTLY EXPLORING</p>
-              <h2 id="now-title">The questions<br>on my desk.</h2>
-              <p>Not conclusions. The loose threads I am pulling right now.</p>
-            </div>
-            <ol class="thread-list">
-              <li><button type="button" data-thread="teaching"><span>01</span><strong>Teaching AI<br>to teach</strong><i>OPEN THREAD ↗</i></button></li>
-              <li><button type="button" data-thread="models"><span>02</span><strong>Executable<br>pedagogy</strong><i>OPEN THREAD ↗</i></button></li>
-              <li><button type="button" data-thread="reliability"><span>03</span><strong>AI that knows<br>when to pause</strong><i>OPEN THREAD ↗</i></button></li>
-            </ol>
-          </div>
-          <button class="edge-door door-down" type="button" data-go="home"><span>↓</span> BACK TO FOYER</button>
-        </div>
-      </section>
+  <main id="top">
 
-      <section class="room room-make" id="room-make" data-room="make" aria-labelledby="make-title">
-        <div class="room-shell">
-          <div class="room-meta"><span>ROOM 02</span><span>THINGS MADE</span></div>
-          <div class="make-heading">
-            <div>
-              <p class="eyebrow">MAKE</p>
-              <h2 id="make-title">Questions,<br>made tangible.</h2>
-            </div>
-            <p>Each build begins with a friction, not a feature list. Pick one object to unfold its story.</p>
-          </div>
-          <div class="build-shelf" id="build-shelf" aria-label="Selected builds"></div>
-          <button class="small-drawer" type="button" data-open-small>
-            <span>THE SMALL DRAWER</span>
-            <strong>Maps, simulations, and weekend experiments</strong>
-            <i>OPEN +</i>
-          </button>
-          <button class="edge-door door-right" type="button" data-go="home">FOYER <span>→</span></button>
-        </div>
-      </section>
+    <!-- ============ HERO + WORKBENCH ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker" data-i18n="heroKicker">HI, I'M YI ✦</p>
+        <h1 id="hero-title">
+          <span data-i18n="heroLine1">I build things</span><br>
+          <span data-i18n="heroLine2">to understand how</span><br>
+          <span data-i18n="heroLine3">people</span><mark data-i18n="heroMark">learn.</mark>
+        </h1>
+        <p class="hero-sub" data-i18n="heroSub">Products, experiments, and systems for learning with AI. Pick something up.</p>
+      </div>
 
-      <section class="room room-home is-current" id="room-home" data-room="home" aria-labelledby="home-title">
-        <div class="home-field" aria-hidden="true">
-          <i class="shape shape-circle"></i><i class="shape shape-flower"></i><i class="shape shape-squiggle"></i><i class="shape shape-dot"></i>
+      <div class="bench-wrap">
+        <div class="bench" id="bench" aria-label="Workbench — things I have made">
+          <ul class="bench-items" id="bench-items"><!-- rendered --></ul>
         </div>
-        <div class="home-center">
-          <p class="home-intro">HI, I’M YI <span>✦</span></p>
-          <h1 id="home-title">I build things<br>to understand how<br>people <mark>learn.</mark></h1>
-          <p class="home-sub">This is not a project list. It is a small maze connecting what I make, what I study, and what I share.</p>
-          <button class="enter-prompt" type="button" data-go="make">CHOOSE A DIRECTION <span>↙</span></button>
-        </div>
+        <p class="bench-hint" data-i18n="heroHint">DRAG THE OBJECTS · CLICK TO OPEN</p>
+      </div>
 
-        <button class="portal portal-up" type="button" data-go="now">
-          <span class="portal-arrow">↑</span><span class="portal-index">01</span><strong>NOW</strong><small>What I’m pulling apart</small>
-        </button>
-        <button class="portal portal-left" type="button" data-go="make">
-          <span class="portal-arrow">←</span><span class="portal-index">02</span><strong>MAKE</strong><small>Products and experiments</small>
-        </button>
-        <button class="portal portal-right" type="button" data-go="think">
-          <span class="portal-index">03</span><strong>THINK</strong><small>Ideas behind the work</small><span class="portal-arrow">→</span>
-        </button>
-        <button class="portal portal-down" type="button" data-go="share">
-          <span class="portal-index">04</span><strong>SHARE</strong><small>Find me elsewhere</small><span class="portal-arrow">↓</span>
-        </button>
+      <a class="hero-scroll" href="/work" data-page="work"><span data-i18n="heroScroll">SEE ALL THE WORK</span> →</a>
+    </section>
 
-        <p class="home-hint">USE ARROW KEYS · WHEEL · SWIPE · OR THE DOORS</p>
-      </section>
+    <!-- ============ CURRENTLY EXPLORING ============ -->
+    <section class="band band-tint band-narrow" id="threads" aria-labelledby="threads-title">
+      <div class="band-head">
+        <p class="eyebrow" data-i18n="threadsEyebrow">CURRENTLY EXPLORING</p>
+        <h2 id="threads-title" data-i18n="threadsTitle">The questions on my desk.</h2>
+        <p class="band-note" data-i18n="threadsNote">Not conclusions. The loose threads I am pulling right now.</p>
+      </div>
+      <ol class="thread-list" id="thread-list"><!-- rendered --></ol>
+    </section>
 
-      <section class="room room-think" id="room-think" data-room="think" aria-labelledby="think-title">
-        <div class="room-shell">
-          <div class="room-meta"><span>ROOM 03</span><span>IDEAS IN MOTION</span></div>
-          <div class="think-layout">
-            <div class="think-heading">
-              <p class="eyebrow">THINK</p>
-              <h2 id="think-title">The same four<br>questions keep<br>coming back.</h2>
-              <p>Move over a question to see how it changes the object in the middle.</p>
-            </div>
-            <div class="thinking-object" id="thinking-object" aria-hidden="true">
-              <div class="object-ring ring-one"></div><div class="object-ring ring-two"></div>
-              <div class="object-core"><span>HUMAN<br>JUDGMENT</span></div>
-              <i class="satellite s1"></i><i class="satellite s2"></i><i class="satellite s3"></i><i class="satellite s4"></i>
-            </div>
-            <div class="idea-stack">
-              <button type="button" data-idea="representation"><span>01</span><strong>What form makes an idea easier to think with?</strong></button>
-              <button type="button" data-idea="interaction"><span>02</span><strong>What should a person actually do?</strong></button>
-              <button type="button" data-idea="evidence"><span>03</span><strong>What can the system observe?</strong></button>
-              <button type="button" data-idea="adaptation"><span>04</span><strong>What is the smallest useful next move?</strong></button>
-            </div>
-          </div>
-          <button class="edge-door door-left" type="button" data-go="home"><span>←</span> FOYER</button>
-        </div>
-      </section>
-
-      <section class="room room-share" id="room-share" data-room="share" aria-labelledby="share-title">
-        <div class="room-shell">
-          <div class="room-meta"><span>ROOM 04</span><span>ELSEWHERE</span></div>
-          <div class="share-heading">
-            <p class="eyebrow">SHARE</p>
-            <h2 id="share-title">Same curiosity.<br>Different doors.</h2>
-            <p>Code, visual stories, essays, audio, and talks—choose the medium you like.</p>
-          </div>
-          <div class="channel-collage">
-            <div class="channel xhs-channel" aria-label="Xiaohongshu, approximately ten thousand followers">
-              <span class="channel-number">~10K</span>
-              <small>小红书 / VISUAL NOTES</small>
-              <strong>AI × learning,<br>in Chinese.</strong>
-              <em>PUBLIC LINK TO ADD</em>
-              <div class="xhs-stickers" aria-hidden="true"><i>学</i><i>AI</i><i>做</i></div>
-            </div>
-            <a class="channel github-channel" href="https://github.com/edu-ai-builders" target="_blank" rel="noopener">
-              <small>GITHUB / OPEN SOURCE</small><strong>edu-ai-<br>builders</strong><em>EXPLORE CODE ↗</em>
-            </a>
-            <a class="channel substack-channel" href="https://mindfuledai.substack.com/" target="_blank" rel="noopener">
-              <small>SUBSTACK / WRITING</small><strong>Mindful<br>EdAI</strong><em>READ ↗</em>
-            </a>
-            <div class="channel podcast-channel">
-              <small>中文播客 / AUDIO</small><strong>Conversations<br>about AI & learning</strong><em>PUBLIC LINK TO ADD</em>
-              <div class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            </div>
-            <a class="channel linkedin-channel" href="https://linkedin.com/in/thisisyiwang" target="_blank" rel="noopener">
-              <small>LINKEDIN / BACKGROUND</small><strong>Work &<br>conversation</strong><em>CONNECT ↗</em>
-            </a>
-            <a class="channel atlas-channel" href="/portfolio/">
-              <small>PORTFOLIO / DEEP MAP</small><strong>Practice<br>Atlas</strong><em>ENTER →</em>
-            </a>
-          </div>
-          <button class="edge-door door-up" type="button" data-go="home"><span>↑</span> BACK TO FOYER</button>
-        </div>
-      </section>
-    </div>
+    <!-- ============ THREE DOORS ============ -->
+    <section class="band" id="doors" aria-labelledby="doors-title">
+      <div class="band-head">
+        <p class="eyebrow" data-i18n="doorsEyebrow">THREE DOORS</p>
+        <h2 id="doors-title" data-i18n="doorsTitle">Same work, three ways in.</h2>
+      </div>
+      <div class="doors doors-3">
+        <a class="door door-work" href="/work" data-page="work">
+          <strong data-i18n="doorWorkTitle">Work</strong>
+          <span data-i18n="doorWorkCopy">The builds themselves — what I was trying to figure out, what I made, what it taught me.</span>
+          <em data-i18n="doorWorkCta">See the builds</em> <i aria-hidden="true">→</i>
+        </a>
+        <a class="door door-atlas" href="/atlas" data-page="atlas">
+          <strong data-i18n="doorAtlasTitle">Practice Atlas</strong>
+          <span data-i18n="doorAtlasCopy">The same work as a map — how the questions, experiments, and systems connect.</span>
+          <em data-i18n="doorAtlasCta">Enter the map</em> <i aria-hidden="true">→</i>
+        </a>
+        <a class="door door-elsewhere" href="/elsewhere" data-page="elsewhere">
+          <strong data-i18n="doorElsewhereTitle">Elsewhere</strong>
+          <span data-i18n="doorElsewhereCopy">Where the thinking gets published — open source, writing, audio, and talks.</span>
+          <em data-i18n="doorElsewhereCta">Follow the work</em> <i aria-hidden="true">→</i>
+        </a>
+      </div>
+    </section>
   </main>
 
-  <nav class="mini-map" aria-label="Studio room map">
-    <span class="map-line map-line-v" aria-hidden="true"></span><span class="map-line map-line-h" aria-hidden="true"></span>
-    <button type="button" data-go="now" data-map-room="now" aria-label="Go to Now room">N</button>
-    <button type="button" data-go="make" data-map-room="make" aria-label="Go to Make room">M</button>
-    <button class="is-active" type="button" data-go="home" data-map-room="home" aria-label="Go to foyer">●</button>
-    <button type="button" data-go="think" data-map-room="think" aria-label="Go to Think room">T</button>
-    <button type="button" data-go="share" data-map-room="share" aria-label="Go to Share room">S</button>
-  </nav>
+  <footer class="foot">
+    <p class="eyebrow" data-i18n="footEabEyebrow">THE OPEN STACK</p>
+    <a class="door door-eab" href="https://github.com/edu-ai-builders" target="_blank" rel="noopener" id="door-eab">
+      <strong data-i18n="footEabTitle">Edu AI Builders</strong>
+      <span data-i18n="footEabCopy">An open-source stack for building pedagogical AI. Started by me, not only mine.</span>
+      <em data-i18n="footEabCta">Open the stack</em> <i aria-hidden="true">↗</i>
+    </a>
+    <nav class="foot-nav" aria-label="Footer">
+      <span class="eyebrow" data-i18n="footNavLabel">GO TO</span>
+      <a href="/work" data-page="work" data-i18n="navWork">Work</a>
+      <a href="/atlas" data-page="atlas" data-i18n="navAtlas">Atlas</a>
+      <a href="/elsewhere" data-page="elsewhere" data-i18n="navElsewhere">Elsewhere</a>
+    </nav>
+    <p class="foot-note" data-i18n="footNote">Question → experiment → artifact → learning</p>
+  </footer>
 
-  <div class="detail-layer" id="detail-layer" hidden>
-    <button class="detail-backdrop" type="button" data-close-detail aria-label="Close detail"></button>
-    <article class="detail-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-      <button class="detail-close" type="button" data-close-detail>BACK TO ROOM ×</button>
-      <div class="detail-index" id="detail-index">BUILD / 01</div>
-      <div class="detail-artifact" id="detail-artifact" aria-hidden="true"></div>
-      <div class="detail-copy">
-        <p id="detail-question"></p>
-        <h2 id="detail-title"></h2>
-        <p id="detail-description"></p>
-        <div id="detail-tags"></div>
-        <a id="detail-link" href="#">Explore <span>↗</span></a>
-      </div>
+  <!-- ============ LAYERS ============ -->
+  <div class="layer" id="detail-layer" hidden>
+    <button class="layer-backdrop" type="button" data-close aria-label="Close"></button>
+    <article class="sheet sheet-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+      <button class="sheet-close" type="button" data-close data-i18n="back">BACK ×</button>
+      <div class="sheet-body" id="detail-body"><!-- rendered --></div>
     </article>
   </div>
 
-  <div class="small-layer" id="small-layer" hidden>
-    <div class="small-panel" role="dialog" aria-modal="true" aria-labelledby="small-title">
-      <button type="button" data-close-small>CLOSE ×</button>
-      <p>THE SMALL DRAWER / EXPERIMENTS</p>
-      <h2 id="small-title">Things made<br>to see a question.</h2>
-      <ul>
-        <li><span>A–01</span><strong>Pedagogy Map</strong><small>Make teaching methods visible and comparable.</small></li>
-        <li><span>A–02</span><strong>Learner Simulation</strong><small>Test a learning journey before it reaches a learner.</small></li>
-        <li><span>A–03</span><strong>Paper → Intervention</strong><small>Turn research into an executable design.</small></li>
-        <li><span>A–04</span><strong>History Timeline</strong><small>Make time something a learner can manipulate.</small></li>
-      </ul>
-    </div>
+  <div class="layer" id="thread-layer" hidden>
+    <button class="layer-backdrop" type="button" data-close aria-label="Close"></button>
+    <article class="sheet sheet-thread" role="dialog" aria-modal="true" aria-labelledby="thread-title">
+      <button class="sheet-close" type="button" data-close data-i18n="close">CLOSE ×</button>
+      <div class="sheet-body" id="thread-body"><!-- rendered --></div>
+    </article>
   </div>
 
-  <div class="about-layer" id="about-layer" hidden>
-    <button class="about-backdrop" type="button" data-close-about aria-label="Close About Yi"></button>
-    <aside class="about-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
-      <button type="button" data-close-about>CLOSE ×</button>
-      <p>ABOUT YI WANG</p>
-      <h2 id="about-title">Product builder.<br>Human learning,<br>all the way down.</h2>
-      <div class="about-body">
-        <p>I turn abstract questions into things people can play with, inspect, and use—across learning science, AI systems, product design, and interfaces.</p>
-        <p>I have built at 0→1, 1→100, and 100→10B+ scale. Now I am exploring how learning science can become part of the systems we build with AI.</p>
-      </div>
+  <div class="layer" id="about-layer" hidden>
+    <button class="layer-backdrop" type="button" data-close aria-label="Close"></button>
+    <aside class="sheet sheet-about" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <button class="sheet-close" type="button" data-close data-i18n="close">CLOSE ×</button>
+      <p class="eyebrow" data-i18n="aboutEyebrow">ABOUT YI WANG</p>
+      <h2 id="about-title" data-i18n-html="aboutTitle">Product builder.<br>Human learning,<br>all the way down.</h2>
+      <p data-i18n="aboutP1">I turn abstract questions into things people can play with, inspect, and use — across learning science, AI systems, product design, and interfaces.</p>
+      <p data-i18n="aboutP2">I have built at 0→1, 1→100, and 100→10B+ scale. Now I am working on how learning science can become part of the systems we build with AI.</p>
       <div class="about-path"><span>QUESTION</span><i>→</i><span>EXPERIMENT</span><i>→</i><span>ARTIFACT</span><i>→</i><span>LEARNING</span></div>
     </aside>
   </div>
 
-  <div class="thread-layer" id="thread-layer" hidden>
-    <button class="thread-backdrop" type="button" data-close-thread aria-label="Close thread"></button>
-    <article class="thread-card" role="dialog" aria-modal="true" aria-labelledby="thread-title">
-      <button type="button" data-close-thread>CLOSE THREAD ×</button>
-      <span id="thread-number"></span>
-      <h2 id="thread-title"></h2>
-      <p id="thread-copy"></p>
-      <div id="thread-questions"></div>
-    </article>
-  </div>
+  <noscript>
+    <div class="noscript">
+      <h2>Yi Builds</h2>
+      <p>This site renders its content with JavaScript. Everything is also reachable directly:</p>
+      <ul>
+        <li><a href="/work">Work</a> — the builds, the small things, and the systems.</li>
+        <li><a href="/atlas">Practice Atlas</a> — the same work as a map.</li>
+        <li><a href="/elsewhere">Elsewhere</a> — open source, writing, audio, and talks.</li>
+        <li><a href="https://github.com/edu-ai-builders">Edu AI Builders</a> · <a href="https://mindfuledai.substack.com/">Mindful EdAI</a> · <a href="https://linkedin.com/in/thisisyiwang">LinkedIn</a></li>
+      </ul>
+    </div>
+  </noscript>
 </body>
 </html>
