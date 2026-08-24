@@ -627,7 +627,7 @@ window.YI = {
   ------------------------------------------------------------------ */
   elsewhere: [
     {
-      id: "github", size: "wide", index: "01", tone: "moss", art: "repo",
+      id: "github", index: "01", tone: "moss", art: "repo",
       channel: { en: "GITHUB / OPEN SOURCE", zh: "GITHUB / 开源" },
       label: { en: "edu-ai-builders", zh: "edu-ai-builders" },
       stat: { en: "CODE \u00b7 ENGLISH", zh: "\u4ee3\u7801 \u00b7 \u82f1\u6587" },
