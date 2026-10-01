@@ -75,7 +75,7 @@
       '<path d="M150 30h22v22"/><path d="M172 30l-22 22"/></g>' +
       '</svg>',
 
-    /* YouTube Sensei — footage, one segment pulled out and worked on */
+    /* VideoSensei — footage, one segment pulled out and worked on */
     filmstrip: '<svg viewBox="0 0 200 160" role="img" aria-label="A strip of footage with one segment pulled out for practice">' +
       '<rect x="16" y="34" width="168" height="46" rx="6" fill="#fff" stroke="var(--tone-ink)" stroke-width="2.2"/>' +
       '<g fill="var(--tone)" opacity=".3"><rect x="24" y="42" width="30" height="30" rx="3"/>' +
@@ -493,6 +493,17 @@
     }).join("");
   }
 
+  function renderLanguageProducts() {
+    var host = $("#language-product-grid"); if (!host) return;
+    host.innerHTML = D.languageProducts.map(function (p) {
+      return '<li><a class="product-card" data-tone="' + p.tone + '" href="' + p.href +
+        '" target="_blank" rel="noopener">' +
+        '<div class="small-art" aria-hidden="true">' + art(p.artifact) + '</div>' +
+        "<h3>" + p.title + "</h3><p>" + t(p.note) + "</p>" +
+        '<em>' + ui("visitSite") + ' <span aria-hidden="true">↗</span></em></a></li>';
+    }).join("");
+  }
+
   function renderSystems() {
     var host = $("#system-row"); if (!host) return;
     host.innerHTML = D.systems.map(function (s) {
@@ -596,7 +607,7 @@
 
   function renderAll() {
     renderBench(); renderFacts(); renderScore(); syncHint();
-    renderWorkIndex(); renderBuilds(); renderSmall();
+    renderWorkIndex(); renderBuilds(); renderLanguageProducts(); renderSmall();
     renderSystems(); renderThreads(); renderElsewhere(); renderTalks();
     renderDoors(); renderStack();
     fixLocalLinks();   /* the doors are rendered, so re-point them each time */

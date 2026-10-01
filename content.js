@@ -75,6 +75,11 @@ window.YI = {
       workTitle: "Each one started as a question.",
       workNote: "Not a feature list. What I was trying to figure out, what I made, and what it taught me.",
 
+      languageProductsEyebrow: "LIVE LANGUAGE PRODUCTS",
+      languageProductsTitle: "English practice, tied to a reason to use it.",
+      languageProductsNote: "VideoSensei is one of the selected builds above. These four are live too — each starts from a real language task.",
+      visitSite: "Visit site",
+
       smallEyebrow: "SMALL THINGS I'VE MADE",
       smallTitle: "Made to see a question.",
       smallNote: "Not products. Things built quickly because I wanted to look at something.",
@@ -181,6 +186,11 @@ window.YI = {
       workEyebrow: "作品",
       workTitle: "每一个都是从一个问题开始的。",
       workNote: "这里不列功能。只讲当时想搞清楚什么，做了什么，最后学到了什么。",
+
+      languageProductsEyebrow: "已经上线的英语产品",
+      languageProductsTitle: "从真的想说、想懂、想写开始练英语。",
+      languageProductsNote: "VideoSensei 在上面完整展开；下面四个也都已经上线，每一个都从一个真实的语言问题开始。",
+      visitSite: "打开网站",
 
       smallEyebrow: "做过的小东西",
       smallTitle: "只是为了看清一个问题。",
@@ -374,26 +384,66 @@ window.YI = {
     },
 
     {
-      id: "sensei", index: "05", tone: "butter", artifact: "filmstrip", title: "YouTube Sensei",
-      kind: { en: "LANGUAGE LEARNING", zh: "语言学习" },
+      id: "sensei", index: "05", tone: "butter", artifact: "filmstrip", title: "VideoSensei",
+      kind: { en: "VIDEO-BASED ENGLISH", zh: "视频英语" },
       question: {
-        en: "How can authentic video become material a learner can actually work with?",
-        zh: "真实的影片，怎么才能变成学习者真的拿得动的材料？"
+        en: "How can a YouTube video someone wants to watch become material they can learn English with?",
+        zh: "一支真想看的 YouTube 视频，怎么变成能用来学英语的材料？"
       },
       friction: {
-        en: "Authentic video is the best language material there is, and the least usable. A learner has a question, and no way to get from that question to the thirty seconds of footage that answers it.",
-        zh: "真实影片是最好的语言材料，也是最难用的。学习者心里有个问题，但没有一条路能从这个问题走到真正回答它的那三十秒。"
+        en: "A video can be interesting, but its language is still hard to hold onto. Captions alone do not turn a moment of curiosity into something a learner can revisit and use.",
+        zh: "视频可以很好看，但里面的英语还是很难留下来。只有字幕，没法把一时的好奇心变成能反复回来看、拿来用的东西。"
       },
       built: {
-        en: "A tutor that starts from the learner's question, finds high-value clips, then uses the transcript, contextual explanation, a task, and cross-video recall to teach the expression. A global Sensei searches, locates subtitles, and remembers what has already been seen.",
-        zh: "一个从学习者的问题出发的导师。先找到值钱的片段，再用字幕、情境解释、一个任务，加上跨影片的回忆，把那个表达教会。全局的 Sensei 负责检索、定位字幕，也记得你之前看过什么。"
+        en: "A way to learn from YouTube videos through bilingual subtitles, contextual notes, and expression practice — learning the subject and the English together.",
+        zh: "从感兴趣的 YouTube 视频出发，结合双语字幕、语境笔记和表达练习，一边学知识，一边学英语。"
       },
       learned: {
-        en: "Question first, content second. Retrieval across videos does more for retention than more explanation inside one.",
-        zh: "先有问题，再有内容。跨影片的提取练习对记住这件事的帮助，比在一支影片里讲得更细要大。"
+        en: "Interesting input becomes useful when a learner has a way to return to it, notice its language, and try it in their own words.",
+        zh: "感兴趣的输入，得能回来看、看见里面的语言、再用自己的话试一次，才真的有用。"
       },
       tags: [{ en: "context", zh: "情境" }, { en: "retrieval", zh: "提取练习" }, { en: "scaffolds", zh: "脚手架" }],
-      links: [{ label: { en: "View source", zh: "看源码" }, href: "https://github.com/edu-ai-builders/youtube-sensei-learn-extension", state: "source" }]
+      links: [{ label: { en: "Open VideoSensei", zh: "打开 VideoSensei" }, href: "https://videosensei.space", state: "live" }]
+    }
+  ],
+
+  /* ---------- live language products --------------------------------
+     VideoSensei is one of the five selected builds above. The four
+     sibling sites are intentionally a compact portfolio grid: each is
+     a public product, not a second long case study.
+  ------------------------------------------------------------------- */
+  languageProducts: [
+    {
+      id: "readtrace", tone: "moss", artifact: "manuscript", title: "ReadTrace",
+      note: {
+        en: "English reading: start with a wrong answer, return to the passage for evidence, see why it went wrong, then try another question.",
+        zh: "英语阅读：从阅读错题出发，回到原文找依据，弄懂为什么读错，再换一道题练练。"
+      },
+      href: "https://readtrace.space"
+    },
+    {
+      id: "own-words", tone: "coral", artifact: "throughline", title: "Own Words",
+      note: {
+        en: "Workplace English: turn the things you want to say but cannot yet say at work into small exercises, then practise expressing them in your own words.",
+        zh: "职场英语：把工作中“想说却说不出来”的话变成小练习，试着在下次遇到类似场景时，用自己的话表达。"
+      },
+      href: "https://ownwords.space"
+    },
+    {
+      id: "essaystep", tone: "peach", artifact: "artifactcard", title: "EssayStep",
+      note: {
+        en: "An English writing coach: first clarify an idea in a familiar language, then write it in English. Feedback and revision help bring the point into focus.",
+        zh: "英语作文教练：先用熟悉的语言理清想法，再写成英文，通过反馈和修改，一步步把自己的观点写清楚。"
+      },
+      href: "https://essaystep.space"
+    },
+    {
+      id: "ai-english-shift", tone: "blue", artifact: "textgraph", title: "AI English Shift",
+      note: {
+        en: "Learn AI and English together: use bilingual reading and expression practice to understand an AI concept, then explain it to someone else in English.",
+        zh: "学 AI，也学英语：通过双语阅读和表达练习，理解 AI 概念，再试着用英语向别人讲明白。"
+      },
+      href: "https://ai-english-shift.space"
     }
   ],
 
@@ -505,8 +555,8 @@ window.YI = {
           en: "What evidence of understanding is available?",
           zh: "有哪些证据能看出他是不是真懂了？",
           take: {
-            en: "What the learner asks for, and what they can still retrieve later without help. YouTube Sensei treats the learner's own question as the primary signal, not a quiz score.",
-            zh: "他主动问什么，以及过一阵子还能不能自己想起来。YouTube Sensei 把学习者自己提的问题当成最主要的信号，而不是测验分数。"
+            en: "What the learner asks for, and what they can still retrieve later without help. VideoSensei treats the learner's own question as the primary signal, not a quiz score.",
+            zh: "他主动问什么，以及过一阵子还能不能自己想起来。VideoSensei 把学习者自己提的问题当成最主要的信号，而不是测验分数。"
           }
         },
         {

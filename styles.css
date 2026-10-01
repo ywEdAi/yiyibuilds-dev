@@ -239,6 +239,18 @@ mark{background:none;color:var(--coral-ink);
   text-transform:uppercase;color:var(--tone-ink)}
 .small-link:hover{text-decoration:underline}
 
+/* ---------------- live language products ---------------- */
+.product-grid{list-style:none;margin:0;padding:0;display:grid;gap:clamp(16px,2.4vw,26px);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.product-card{height:100%;display:flex;flex-direction:column;gap:13px;padding:20px;
+  border:1px solid var(--hair);border-radius:14px;background:#fffefb;box-shadow:var(--lift-sm);
+  transition:transform .2s,box-shadow .2s,border-color .2s}
+.product-card:hover{transform:translateY(-4px);box-shadow:var(--lift);border-color:var(--tone-ink)}
+.product-card h3{font-size:24px}
+.product-card p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.product-card em{margin-top:auto;padding-top:12px;font-style:normal;font:500 10px/1 var(--mono);
+  letter-spacing:.13em;text-transform:uppercase;color:var(--tone-ink)}
+
 /* ---------------- 04 systems ---------------- */
 .system-row{list-style:none;margin:0;padding:0;display:grid;gap:0;
   grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));
